@@ -17,36 +17,32 @@ new class extends Component
     </div>
     <div class="flex flex-col justify-between h-full text-white">
         <div class="flex flex-col gap-2">
-            <a wire:navigate href="{{ route('compress') }}" @class([
-                'sidemenu',
-                'menu-active' => request()->routeIs('compress')
-            ])>
-                <i class="icon-[ic--round-compress]"></i>
-                Compress Image
-            </a>
-            <a wire:navigate href="{{ route('enhance') }}" @class([
-                'sidemenu',
-                'menu-active' => request()->routeIs('enhance')
-            ])>
-                <i class="icon-[ic--outline-camera-enhance]"></i>
-                Enhance Image
-            </a>
-            <a wire:navigate href="{{ route('about') }}" @class([
-                'sidemenu',
-                'menu-active' => request()->routeIs('about')
-            ])>
-                <i class="icon-[ic--outline-info]"></i>
-                About
-            </a>
+            <livewire:sidebar-menu
+                wire:key="compress"
+                name="Compress Image"
+                route="compress"
+                icon="icon-[ic--round-compress]">
+            </livewire:sidebar-menu>
+            <livewire:sidebar-menu
+                wire:key="enhance"
+                name="Enhance Image"
+                route="enhance"
+                icon="icon-[ic--outline-camera-enhance]">
+            </livewire:sidebar-menu>
+            <livewire:sidebar-menu
+                wire:key="about"
+                name="About"
+                route="about"
+                icon="icon-[ic--outline-info]">
+            </livewire:sidebar-menu>
         </div>
         <div class="flex flex-col gap-2">
-            <a wire:navigate href="{{ route('settings') }}" @class([
-                'sidemenu',
-                'menu-active' => request()->routeIs('settings')
-            ])>
-                <i class="icon-[ic--outline-settings]"></i>
-                Settings
-            </a>
+            <livewire:sidebar-menu
+                wire:key="settings"
+                name="Settings"
+                route="settings"
+                icon="icon-[ic--outline-settings]">
+            </livewire:sidebar-menu>
         </div>
     </div>
 </aside>
