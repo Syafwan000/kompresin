@@ -20,6 +20,18 @@
     html {
         @apply font-sans;
     }
+    ::-webkit-scrollbar {
+        @apply w-1.5;
+    }
+    ::-webkit-scrollbar-track {
+        @apply [background:none];
+    }
+    ::-webkit-scrollbar-thumb {
+        @apply [background:#ffffff80] rounded-full;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+        @apply [background:#fff9];
+    }
 }
 
 @layer components {

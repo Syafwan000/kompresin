@@ -15,9 +15,9 @@ class NativeAppServiceProvider implements ProvidesPhpIni
     {
         Window::open()
             ->width(760)
-            ->height(680)
+            ->height(690)
             ->minWidth(760)
-            ->minHeight(680)
+            ->minHeight(690)
             ->minimizable(true)
             ->maximizable(false)
             ->closable(true)
