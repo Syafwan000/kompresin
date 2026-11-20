@@ -5,16 +5,14 @@ use Native\Desktop\Facades\Window;
 
 new class extends Component
 {
-    private const WINDOW_ID = 'main';
-
-    public function minimize()
+    public function minimize(): void
     {
-        Window::minimize(self::WINDOW_ID);
+        Window::minimize(Window::current()->getId());
     }
 
-    public function close()
+    public function close(): void
     {
-        Window::close(self::WINDOW_ID);
+        Window::close(Window::current()->getId());
     }
 };
 ?>
