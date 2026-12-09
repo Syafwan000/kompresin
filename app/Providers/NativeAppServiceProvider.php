@@ -13,7 +13,7 @@ class NativeAppServiceProvider implements ProvidesPhpIni
      */
     public function boot(): void
     {
-        Window::open()
+        Window::open('main')
             ->width(760)
             ->height(690)
             ->minWidth(760)

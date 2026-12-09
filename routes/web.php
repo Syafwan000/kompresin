@@ -1,9 +1,6 @@
 <?php
 
-use App\Http\Controllers\CompressController;
 use Illuminate\Support\Facades\Route;
-
-Route::get('/compress-view', [CompressController::class, 'index']);
 
 Route::livewire('/', 'pages::compress')->name('compress');
 Route::livewire('/compress/result/{token}', 'pages::compress-result')->name('compress.result');

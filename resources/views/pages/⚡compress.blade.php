@@ -14,30 +14,30 @@ new class extends Component
 
     private const MAX_FILES = 50;
 
-    public int $maxFiles = self::MAX_FILES;
+    public int $max_files = self::MAX_FILES;
 
-    public array $selectedFiles = [];
+    public array $selected_files = [];
 
     public string $format = 'webp';
 
     public $quality = 80;
 
-    public string $outputFolder = '';
+    public string $output_folder = '';
 
-    public ?string $resultToken = null;
+    public ?string $result_token = null;
 
     public function mount(): void
     {
-        $this->outputFolder = storage_path('app/compressed');
+        $this->output_folder = storage_path('/Users/username/Downloads');
     }
 
     protected function rules(): array
     {
         return [
-            'selectedFiles' => ['required', 'array', 'min:1', 'max:'.self::MAX_FILES],
+            'selected_files' => ['required', 'array', 'min:1', 'max:' . self::MAX_FILES],
             'format' => ['required', 'in:jpg,webp,png'],
-            'quality' => ['nullable', 'integer', 'min:1', 'max:100'],
-            'outputFolder' => ['required', 'string'],
+            'quality' => ['nullable', 'integer', 'min:10', 'max:100'],
+            'output_folder' => ['required', 'string'],
         ];
     }
 
@@ -45,15 +45,15 @@ new class extends Component
     {
         try {
             $picked = Dialog::new()
-                ->title('Pilih gambar')
-                ->button('Pilih')
-                ->defaultPath($this->outputFolder)
+                ->title('Choose images')
+                ->button('Choose')
+                ->defaultPath($this->output_folder)
                 ->files()
                 ->multiple()
                 ->filter('Gambar', ['jpg', 'jpeg', 'png', 'webp'])
                 ->open();
         } catch (\Throwable $e) {
-            $this->addError('dialog', 'Gagal membuka dialog file: '.$e->getMessage());
+            $this->addError('dialog', 'Gagal membuka dialog file: ' . $e->getMessage());
 
             return;
         }
@@ -64,18 +64,18 @@ new class extends Component
             return;
         }
 
-        $merged = array_values(array_merge($this->selectedFiles, $paths));
+        $merged = array_values(array_merge($this->selected_files, $paths));
 
         if (count($merged) > self::MAX_FILES) {
-            $this->addError('selectedFiles', 'Maksimal '.self::MAX_FILES.' file yang bisa dipilih.');
+            $this->addError('selected_files', 'Maksimal ' . self::MAX_FILES . ' file yang bisa dipilih.');
 
             return;
         }
 
-        $this->selectedFiles = $merged;
-        $this->resultToken = null;
+        $this->selected_files = $merged;
+        $this->result_token = null;
         $this->resetErrorBag('dialog');
-        $this->resetErrorBag('selectedFiles');
+        $this->resetErrorBag('selected_files');
     }
 
     public function pickOutputFolder(): void
@@ -84,33 +84,33 @@ new class extends Component
             $folder = Dialog::new()
                 ->title('Pilih folder tujuan')
                 ->button('Pilih Folder')
-                ->defaultPath($this->outputFolder)
+                ->defaultPath($this->output_folder)
                 ->folders()
                 ->open();
         } catch (\Throwable $e) {
-            $this->addError('dialog', 'Gagal membuka dialog folder: '.$e->getMessage());
+            $this->addError('dialog', 'Gagal membuka dialog folder: ' . $e->getMessage());
 
             return;
         }
 
         if (is_string($folder) && $folder !== '') {
-            $this->outputFolder = $folder;
+            $this->output_folder = $folder;
             $this->resetErrorBag('dialog');
         }
     }
 
     public function removeFile(int $index): void
     {
-        unset($this->selectedFiles[$index]);
+        unset($this->selected_files[$index]);
 
-        $this->selectedFiles = array_values($this->selectedFiles);
-        $this->resultToken = null;
+        $this->selected_files = array_values($this->selected_files);
+        $this->result_token = null;
     }
 
     public function clearFiles(): void
     {
-        $this->selectedFiles = [];
-        $this->resultToken = null;
+        $this->selected_files = [];
+        $this->result_token = null;
         $this->resetErrorBag();
     }
 
@@ -125,13 +125,13 @@ new class extends Component
         $compressor = app(ImageCompressor::class);
         $results = [];
 
-        foreach ($this->selectedFiles as $file) {
+        foreach ($this->selected_files as $file) {
             $sourcePath = is_string($file) ? $file : (string) $file->getRealPath();
             $originalName = is_string($file) ? basename($file) : $file->getClientOriginalName();
 
             $results[] = $compressor->compress(
                 sourcePath: $sourcePath,
-                outputFolder: $this->outputFolder,
+                output_folder: $this->output_folder,
                 format: $this->format,
                 quality: (int) $this->quality,
                 originalName: $originalName,
@@ -155,7 +155,7 @@ new class extends Component
 
         try {
             $this->openNativeResultWindow($token);
-            $this->resultToken = $token;
+            $this->result_token = $token;
             $this->resetErrorBag('window');
         } catch (\Throwable $e) {
             $this->addError('window', 'Gagal membuka window hasil: '.$e->getMessage());
@@ -164,12 +164,12 @@ new class extends Component
 
     public function openResultWindow(): void
     {
-        if ($this->resultToken === null) {
+        if ($this->result_token === null) {
             return;
         }
 
         try {
-            $this->openNativeResultWindow($this->resultToken);
+            $this->openNativeResultWindow($this->result_token);
             $this->resetErrorBag('window');
         } catch (\Throwable $e) {
             $this->addError('window', 'Gagal membuka window hasil: '.$e->getMessage());
@@ -201,21 +201,22 @@ new class extends Component
         <h1 class="text-2xl font-extrabold">Compress Image</h1>
         <div class="flex items-start justify-between gap-4">
             <p class="text-sm text-white/60">
-                Select up to {{ $maxFiles }} images. Compressed files will be saved in the selected folder.
+                Select up to {{ $max_files }} images. Compressed files will be saved in the selected folder.
             </p>
             <span class="shrink-0 rounded-full bg-secondary px-3 py-1 text-xs text-white/70">
-                Max {{ $maxFiles }} files
+                Max {{ $max_files }} files
             </span>
         </div>
     </div>
 
+    {{-- Page Content --}}
     <div class="flex flex-col gap-6 overflow-y-auto h-[calc(100dvh-152px)]">
         {{-- Process Section --}}
         <div class="grid grid-cols-1 gap-4">
             <div class="rounded-xl bg-secondary p-4">
                 {{-- Filepicker (Input) --}}
                 <div class="flex items-center justify-between gap-3">
-                    @if($selectedFiles)
+                    @if($selected_files)
                         <button
                             type="button"
                             wire:click="clearFiles"
@@ -242,27 +243,27 @@ new class extends Component
                         x-ref="fileInput"
                         x-on:click.stop
                         type="file"
-                        wire:model="selectedFiles"
+                        wire:model="selected_files"
                         multiple
                         accept=".jpg,.jpeg,.png,.webp"
                         class="hidden">
                     <i class="icon-[ic--round-add-photo-alternate] text-2xl"></i>
                     <p class="mt-2 font-bold" x-text="dragging ? 'Drop to add an image' : 'Click to select an image or drag an image here'"></p>
                     <p class="mt-1 text-xs opacity-70">
-                        JPG, PNG, WebP · max 50 MB per file · max {{ $maxFiles }} file
+                        JPG, PNG, WebP · max 50 MB per file · max {{ $max_files }} file
                     </p>
-                    <div wire:loading wire:target="pickFiles, selectedFiles" class="mt-2 text-xs">
+                    <div wire:loading wire:target="pickFiles, selected_files" class="mt-2 text-xs">
                         Adding files...
                     </div>
                 </div>
-                @error('selectedFiles')
+                @error('selected_files')
                     <p class="mt-2 text-sm text-red-300">{{ $message }}</p>
                 @enderror
 
                 {{-- Filepicker (Selected Files) --}}
-                @if($selectedFiles)
+                @if($selected_files)
                     <ul class="mt-4 space-y-2">
-                        @foreach ($selectedFiles as $index => $file)
+                        @foreach ($selected_files as $index => $file)
                             @php($label = is_string($file) ? basename($file) : $file->getClientOriginalName())
                             <li
                                 wire:key="selected-file-{{ $index }}"
@@ -292,7 +293,7 @@ new class extends Component
                     <select
                         id="format-compress"
                         wire:model.live="format"
-                        class="mt-1 w-full rounded-lg bg-primary px-3 py-2 text-sm text-white outline-none focus:ring-2 focus:ring-brand">
+                        class="w-full rounded-lg bg-primary px-3 py-2 text-sm text-white outline-none focus:ring-2 focus:ring-brand">
                         <option value="webp">WebP</option>
                         <option value="jpg">JPG</option>
                         <option value="png">PNG</option>
@@ -308,7 +309,7 @@ new class extends Component
                     <div class="flex gap-2">
                         <input
                             type="text"
-                            wire:model="outputFolder"
+                            wire:model="output_folder"
                             class="min-w-0 flex-1 rounded-lg bg-primary px-3 py-2 text-sm text-white outline-none focus:ring-2 focus:ring-brand">
                         <button
                             type="button"
@@ -319,7 +320,7 @@ new class extends Component
                             Choose
                         </button>
                     </div>
-                    @error('outputFolder')
+                    @error('output_folder')
                         <span class="block text-sm text-red-300">{{ $message }}</span>
                     @enderror
                 </div>
@@ -332,12 +333,12 @@ new class extends Component
             wire:loading.attr="disabled"
             wire:target="compress"
             class="w-full rounded-lg bg-brand px-4 py-3 font-extrabold text-primary transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
-            @disabled(!$selectedFiles)>
+            @disabled(!$selected_files)>
             <span wire:loading.remove wire:target="compress">Compress</span>
             <span wire:loading wire:target="compress">Processing...</span>
         </button>
 
-        {{-- @if ($resultToken) --}}
+        @if ($result_token)
             <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
                 <span>Compression complete. The result opened in a new window.</span>
                 <button
@@ -349,7 +350,7 @@ new class extends Component
                     Buka lagi
                 </button>
             </div>
-        {{-- @endif --}}
+        @endif
         @error('window')
             <p class="text-sm text-red-300">{{ $message }}</p>
         @enderror

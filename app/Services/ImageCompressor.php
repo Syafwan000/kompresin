@@ -18,9 +18,9 @@ use Throwable;
  */
 class ImageCompressor
 {
-    public const MAX_FILE_BYTES = 50 * 1024 * 1024;   // 50 MB per file
+    public const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
-    public const MAX_PIXELS = 50_000_000;          // 50 MP
+    public const MAX_PIXELS = 50_000_000;
 
     public const ALLOWED_INPUT_MIMES = ['image/jpeg', 'image/png', 'image/webp'];
 

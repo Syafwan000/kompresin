@@ -8,15 +8,15 @@ new class extends Component
 };
 ?>
 
-<aside class="col-span-4 flex flex-col w-full h-dvh bg-primary gap-8 pt-8 pb-6 px-6">
-    <div class="flex items-center gap-4 cursor-default">
-        <div class="flex justify-center items-center bg-linear-90 from-brand to-white size-8 rounded-lg rotate-45">
-            <span class="font-extrabold text-2xl text-primary -rotate-45">K</span>
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">
+            <span>K</span>
         </div>
-        <h2 class="text-white text-xl font-semibold">Kompresin</h2>
+        <h2>Kompresin</h2>
     </div>
-    <div class="flex flex-col justify-between h-full text-white">
-        <div class="flex flex-col gap-2">
+    <div class="sidebar-list">
+        <div class="wrapper-list">
             <livewire:sidebar-menu
                 wire:key="compress"
                 name="Compress Image"
@@ -36,7 +36,7 @@ new class extends Component
                 icon="icon-[ic--outline-info]">
             </livewire:sidebar-menu>
         </div>
-        <div class="flex flex-col gap-2">
+        <div class="wrapper-list">
             <livewire:sidebar-menu
                 wire:key="settings"
                 name="Settings"

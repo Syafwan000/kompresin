@@ -7,14 +7,12 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @livewireStyles
     </head>
-    <body class="antialiased bg-secondary overflow-hidden">
-        @persist('title-bar')
-            <livewire:title-bar />
-        @endpersist
-        <main class="max-w-4xl h-dvh mx-auto grid grid-cols-12">
+    <body class="root">
+        <livewire:title-bar />
+        <main class="main-content">
             <livewire:sidebar />
-            <section class="col-span-8 bg-secondary p-3">
-                <div class="bg-primary h-full rounded-xl">
+            <section class="main-section">
+                <div class="main-wrapper">
                     {{ $slot }}
                 </div>
             </section>

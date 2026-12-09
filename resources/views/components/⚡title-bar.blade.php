@@ -17,11 +17,11 @@ new class extends Component
 };
 ?>
 
-<div class="fixed z-5 top-0 left-1/2 -translate-x-1/2 max-w-4xl w-full h-10 flex gap-1 justify-end items-center [-webkit-app-region:drag] text-white px-4 pt-7">
-    <button type="button" wire:click="minimize" class="transition-all duration-200 ease-in-out flex justify-center items-center outline-none cursor-pointer size-8 rounded-full [-webkit-app-region:no-drag] hover:bg-white/10 active:bg-white/40">
+<div class="title-bar">
+    <button type="button" wire:click="minimize">
         <i class="icon-[ic--round-minimize] text-lg"></i>
     </button>
-    <button type="button" wire:click="close" class="group transition-all duration-200 ease-in-out flex justify-center items-center outline-none cursor-pointer size-8 rounded-full [-webkit-app-region:no-drag] hover:bg-white/10 active:bg-white/40">
-        <i class="icon-[ic--round-close] transition-all duration-200 ease-in-out text-lg group-hover:bg-red-300"></i>
+    <button type="button" wire:click="close" class="group">
+        <i class="icon-[ic--round-close] text-lg group-hover:bg-red-300"></i>
     </button>
 </div>

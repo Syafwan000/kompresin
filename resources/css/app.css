@@ -20,36 +20,95 @@
     html {
         @apply font-sans;
     }
+
     ::-webkit-scrollbar {
         @apply w-1.5;
     }
+
     ::-webkit-scrollbar-track {
         @apply [background:none];
     }
+
     ::-webkit-scrollbar-thumb {
         @apply [background:#ffffff80] rounded-full;
     }
+
     ::-webkit-scrollbar-thumb:hover {
         @apply [background:#fff9];
     }
 }
 
 @layer components {
-    a.sidemenu {
-        @apply flex items-center font-medium text-white gap-3 p-3 rounded-xl outline-none;
-        &:hover {
-            @apply bg-secondary;
-        }
-        &.menu-active {
-            @apply bg-brand text-primary font-bold;
-            i {
-                @apply text-primary;
-            }
-        }
-        i {
-            @apply text-2xl text-white;
+    /* Root */
+
+    .root {
+        @apply antialiased bg-secondary overflow-hidden;
+    }
+
+    /* End Root */
+    /* Title Bar */
+
+    .title-bar {
+        @apply fixed z-5 top-0 left-1/2 -translate-x-1/2 max-w-4xl w-full h-10 flex gap-1 justify-end items-center [-webkit-app-region:drag] text-white px-4 pt-7;
+        button {
+            @apply transition-all duration-200 ease-in-out flex justify-center items-center outline-none cursor-pointer size-8 rounded-full [-webkit-app-region:no-drag] hover:bg-white/10 active:bg-white/40;
         }
     }
+
+    /* End Title Bar */
+    /* Main Content */
+
+    .main-content {
+        @apply max-w-4xl h-dvh mx-auto grid grid-cols-12;
+        section.main-section {
+            @apply col-span-8 bg-secondary p-3;
+            .main-wrapper {
+                @apply bg-primary h-full rounded-xl;
+            }
+        }
+    }
+
+    /* End Main Content */
+    /* Sidebar */
+
+    .sidebar {
+        @apply col-span-4 flex flex-col w-full h-dvh bg-primary gap-8 pt-8 pb-6 px-6;
+        .sidebar-header {
+            @apply flex items-center gap-4 cursor-default;
+            .sidebar-logo {
+                @apply flex justify-center items-center bg-linear-90 from-brand to-white size-8 rounded-lg rotate-45;
+                span {
+                    @apply font-extrabold text-2xl text-primary -rotate-45;
+                }
+            }
+            h2 {
+                @apply text-white text-xl font-semibold;
+            }
+        }
+        .sidebar-list {
+            @apply flex flex-col justify-between h-full text-white;
+            .wrapper-list {
+                @apply flex flex-col gap-2;
+                a.sidebar-menu {
+                    @apply flex items-center font-medium text-white gap-3 p-3 rounded-xl outline-none;
+                    &:hover {
+                        @apply bg-secondary;
+                    }
+                    &.menu-active {
+                        @apply bg-brand text-primary font-bold;
+                        i {
+                            @apply text-primary;
+                        }
+                    }
+                    i {
+                        @apply text-2xl text-white;
+                    }
+                }
+            }
+        }
+    }
+
+    /* End Sidebar */
 }
 
 @layer utilities {}
