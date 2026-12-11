@@ -9,5 +9,13 @@ new class extends Component
 ?>
 
 <div class="page-content">
-    <h1 class="text-2xl text-primary font-extrabold">Enhance Image</h1>
+    <livewire:page-header title="Enhance Image"></livewire:page-header>
+
+    <div class="flex justify-center items-center h-[calc(100dvh-152px)]">
+        <div class="rounded-lg px-3 py-6 max-w-xs flex flex-col items-center text-primary bg-secondary">
+            <i class="icon-[ic--outline-construction] text-4xl mb-3"></i>
+            <h3 class="font-medium">Under Development</h3>
+            <p class="text-primary/70 text-center">This feature is currently under development and will be available.</p>
+        </div>
+    </div>
 </div>
