@@ -195,22 +195,18 @@ new class extends Component
 };
 ?>
 
-<div class="flex flex-col text-white gap-6 p-6">
-    {{-- Header --}}
-    <div class="space-y-1">
-        <h1 class="text-2xl font-extrabold">Compress Image</h1>
-        <div class="flex items-start justify-between gap-4">
-            <p class="text-sm text-white/60">
-                Select up to {{ $max_files }} images. Compressed files will be saved in the selected folder.
-            </p>
-            <span class="shrink-0 rounded-full bg-secondary px-3 py-1 text-xs text-white/70">
-                Max {{ $max_files }} files
-            </span>
-        </div>
-    </div>
+{{-- Page Content --}}
+<div class="page-content">
+    {{-- Page Header --}}
+    <livewire:page-header title="Compress Image">
+        Select up to {{ $max_files }} images. Compressed files will be saved in the selected folder.
+        <livewire:slot name="note">
+            Max {{ $max_files }} files
+        </livewire:slot>
+    </livewire:page-header>
 
-    {{-- Page Content --}}
-    <div class="flex flex-col gap-6 overflow-y-auto h-[calc(100dvh-152px)]">
+    {{-- Page Body --}}
+    <div class="flex flex-col gap-6 overflow-y-auto">
         {{-- Process Section --}}
         <div class="grid grid-cols-1 gap-4">
             <div class="rounded-xl bg-secondary p-4">
@@ -238,7 +234,7 @@ new class extends Component
                     role="button"
                     tabindex="0"
                     class="cursor-pointer rounded-lg border border-dashed px-4 py-6 text-center text-sm transition outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                    x-bind:class="dragging ? 'border-brand bg-brand/10 text-brand' : 'border-white/20 bg-brand text-primary hover:brightness-110'">
+                    x-bind:class="dragging ? 'border-brand bg-brand/10 text-brand' : 'border-primary/20 bg-brand text-on-brand hover:brightness-110'">
                     <input
                         x-ref="fileInput"
                         x-on:click.stop
@@ -267,7 +263,7 @@ new class extends Component
                             @php($label = is_string($file) ? basename($file) : $file->getClientOriginalName())
                             <li
                                 wire:key="selected-file-{{ $index }}"
-                                class="flex items-center gap-3 rounded-lg bg-primary/60 px-3 py-2">
+                                class="flex items-center gap-3 rounded-lg bg-surface/60 px-3 py-2">
                                 <i class="icon-[ic--round-image] shrink-0 text-brand"></i>
                                 <span class="min-w-0 flex-1 truncate text-sm" title="{{ $label }}">
                                     {{ $label }}
@@ -275,25 +271,25 @@ new class extends Component
                                 <button
                                     type="button"
                                     wire:click="removeFile({{ $index }})"
-                                    class="shrink-0 text-white/50 transition hover:text-red-300">
+                                    class="shrink-0 text-primary/50 transition hover:text-red-300">
                                     <i class="icon-[ic--round-close]"></i>
                                 </button>
                             </li>
                         @endforeach
                     </ul>
                 @else
-                    <p class="mt-4 rounded-lg border border-dashed border-white/15 px-3 py-6 text-center text-sm text-white/50">
+                    <p class="mt-4 rounded-lg border border-dashed border-primary/15 px-3 py-6 text-center text-sm text-primary/50">
                         No files selected yet.
                     </p>
                 @endif
 
                 {{-- Format Output --}}
                 <div class="flex flex-col gap-1 mt-4">
-                    <label for="format-compress" class="block text-sm text-white/70">Format Output</label>
+                    <label for="format-compress" class="block text-sm text-primary/70">Format Output</label>
                     <select
                         id="format-compress"
                         wire:model.live="format"
-                        class="w-full rounded-lg bg-primary px-3 py-2 text-sm text-white outline-none focus:ring-2 focus:ring-brand">
+                        class="w-full rounded-lg bg-surface px-3 py-2 text-sm text-primary outline-none focus:ring-2 focus:ring-brand">
                         <option value="webp">WebP</option>
                         <option value="jpg">JPG</option>
                         <option value="png">PNG</option>
@@ -305,18 +301,18 @@ new class extends Component
 
                 {{-- Output Folder --}}
                 <div class="flex flex-col gap-1 mt-4">
-                    <label class="block text-sm text-white/70">Output Folder</label>
+                    <label class="block text-sm text-primary/70">Output Folder</label>
                     <div class="flex gap-2">
                         <input
                             type="text"
                             wire:model="output_folder"
-                            class="min-w-0 flex-1 rounded-lg bg-primary px-3 py-2 text-sm text-white outline-none focus:ring-2 focus:ring-brand">
+                            class="min-w-0 flex-1 rounded-lg bg-surface px-3 py-2 text-sm text-primary outline-none focus:ring-2 focus:ring-brand">
                         <button
                             type="button"
                             wire:click="pickOutputFolder"
                             wire:loading.attr="disabled"
                             wire:target="pickOutputFolder"
-                            class="shrink-0 rounded-lg bg-white/10 px-3 text-sm transition-all duration-150 ease-in-out outline-none cursor-pointer hover:bg-white/15 disabled:opacity-50">
+                            class="shrink-0 rounded-lg bg-primary/10 px-3 text-sm transition-all duration-150 ease-in-out outline-none cursor-pointer hover:bg-primary/15 disabled:opacity-50">
                             Choose
                         </button>
                     </div>
@@ -332,7 +328,7 @@ new class extends Component
             wire:click="compress"
             wire:loading.attr="disabled"
             wire:target="compress"
-            class="w-full rounded-lg bg-brand px-4 py-3 font-extrabold text-primary transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+            class="w-full rounded-lg bg-brand px-4 py-3 font-extrabold text-on-brand transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             @disabled(!$selected_files)>
             <span wire:loading.remove wire:target="compress">Compress</span>
             <span wire:loading wire:target="compress">Processing...</span>
@@ -346,7 +342,7 @@ new class extends Component
                     wire:click="openResultWindow"
                     wire:loading.attr="disabled"
                     wire:target="openResultWindow"
-                    class="cursor-pointer rounded-lg bg-white/10 px-3 py-1.5 text-xs transition hover:bg-white/15 disabled:opacity-50">
+                    class="cursor-pointer rounded-lg bg-primary/10 px-3 py-1.5 text-xs transition hover:bg-primary/15 disabled:opacity-50">
                     Buka lagi
                 </button>
             </div>

@@ -11,9 +11,9 @@ new class extends Component
 <aside class="sidebar">
     <div class="sidebar-header">
         <div class="sidebar-logo">
-            <span>K</span>
+            <img src="{{ asset('images/logo.svg') }}">
         </div>
-        <h2>Kompresin</h2>
+        <h2>kompresin</h2>
     </div>
     <div class="sidebar-list">
         <div class="wrapper-list">

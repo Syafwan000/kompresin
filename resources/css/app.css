@@ -5,18 +5,44 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+    --primary: #1e1e1e;
+    --secondary: #eeeeee;
+    --surface: #fafafa;
+    --brand: #fba919;
+    --on-brand: #1e1e1e;
+}
+
+.dark {
+    --primary: #fafafa;
+    --secondary: #2a2a2a;
+    --surface: #1e1e1e;
+}
+
 @theme {
-    /* Font Family */
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-comfortaa: 'Comfortaa', ui-sans-serif, system-ui, sans-serif;
+}
 
-    /* Colors */
-    --color-primary: #1e1e1e;
-    --color-secondary: #2a2a2a;
-
-    --color-brand: #fba919;
+@theme inline {
+    --color-primary: var(--primary);
+    --color-secondary: var(--secondary);
+    --color-surface: var(--surface);
+    --color-brand: var(--brand);
+    --color-on-brand: var(--on-brand);
 }
 
 @layer base {
+    :root {
+        @apply [color-scheme:light];
+    }
+
+    .dark {
+        @apply [color-scheme:dark];
+    }
+
     html {
         @apply font-sans;
     }
@@ -30,11 +56,12 @@
     }
 
     ::-webkit-scrollbar-thumb {
-        @apply [background:#ffffff80] rounded-full;
+        @apply rounded-full;
+        background: light-dark(rgb(0 0 0 / 0.2), rgb(255 255 255 / 0.3));
     }
 
     ::-webkit-scrollbar-thumb:hover {
-        @apply [background:#fff9];
+        background: light-dark(rgb(0 0 0 / 0.3), rgb(255 255 255 / 0.4));
     }
 }
 
@@ -49,9 +76,9 @@
     /* Title Bar */
 
     .title-bar {
-        @apply fixed z-5 top-0 left-1/2 -translate-x-1/2 max-w-4xl w-full h-10 flex gap-1 justify-end items-center [-webkit-app-region:drag] text-white px-4 pt-7;
+        @apply fixed z-5 top-0 left-1/2 -translate-x-1/2 max-w-4xl w-full h-10 flex gap-1 justify-end items-center [-webkit-app-region:drag] text-primary px-4 pt-7;
         button {
-            @apply transition-all duration-200 ease-in-out flex justify-center items-center outline-none cursor-pointer size-8 rounded-full [-webkit-app-region:no-drag] hover:bg-white/10 active:bg-white/40;
+            @apply transition-all duration-200 ease-in-out flex justify-center items-center outline-none cursor-pointer size-8 rounded-full [-webkit-app-region:no-drag] hover:bg-primary/10 active:bg-primary/40;
         }
     }
 
@@ -63,7 +90,7 @@
         section.main-section {
             @apply col-span-8 bg-secondary p-3;
             .main-wrapper {
-                @apply bg-primary h-full rounded-xl;
+                @apply bg-surface h-full rounded-xl;
             }
         }
     }
@@ -72,36 +99,33 @@
     /* Sidebar */
 
     .sidebar {
-        @apply col-span-4 flex flex-col w-full h-dvh bg-primary gap-8 pt-8 pb-6 px-6;
+        @apply col-span-4 flex flex-col w-full h-dvh bg-surface gap-8 pt-8 pb-6 px-6;
         .sidebar-header {
-            @apply flex items-center gap-4 cursor-default;
+            @apply flex items-center gap-3 cursor-default;
             .sidebar-logo {
-                @apply flex justify-center items-center bg-linear-90 from-brand to-white size-8 rounded-lg rotate-45;
-                span {
-                    @apply font-extrabold text-2xl text-primary -rotate-45;
-                }
+                @apply size-8;
             }
             h2 {
-                @apply text-white text-xl font-semibold;
+                @apply text-primary text-xl font-bold font-comfortaa pt-1;
             }
         }
         .sidebar-list {
-            @apply flex flex-col justify-between h-full text-white;
+            @apply flex flex-col justify-between h-full text-primary;
             .wrapper-list {
                 @apply flex flex-col gap-2;
                 a.sidebar-menu {
-                    @apply flex items-center font-medium text-white gap-3 p-3 rounded-xl outline-none;
+                    @apply flex items-center font-medium text-primary gap-3 p-3 rounded-xl outline-none;
                     &:hover {
                         @apply bg-secondary;
                     }
                     &.menu-active {
-                        @apply bg-brand text-primary font-bold;
+                        @apply bg-brand text-on-brand font-bold;
                         i {
-                            @apply text-primary;
+                            @apply text-on-brand;
                         }
                     }
                     i {
-                        @apply text-2xl text-white;
+                        @apply text-2xl text-primary;
                     }
                 }
             }
@@ -109,6 +133,52 @@
     }
 
     /* End Sidebar */
+    /* Page */
+
+    .page-content {
+        @apply flex flex-col text-primary gap-6 p-6;
+    }
+
+    .page-header {
+        @apply space-y-1;
+        h1 {
+            @apply text-2xl font-extrabold;
+        }
+        .description-wrapper {
+            @apply flex items-start justify-between gap-4;
+        }
+        p.description {
+            @apply text-sm text-primary/60;
+        }
+        span.note {
+            @apply shrink-0 rounded-full bg-secondary px-3 py-1 text-xs text-primary/70;
+        }
+    }
+
+    /* End Page */
+    /* Settings */
+
+    .group-settings {
+        @apply flex flex-col;
+        h4 {
+            @apply w-max font-medium text-sm bg-surface border-x-6 border-t-6 border-secondary rounded-t-xl py-2 px-4;
+        }
+        .group-body {
+            @apply flex flex-col gap-2 rounded-b-xl rounded-tr-xl bg-secondary p-4;
+        }
+    }
+
+    .button-group {
+        @apply flex gap-2 bg-surface rounded-lg text-sm p-2;
+        button {
+            @apply w-full py-1 rounded-md font-medium cursor-pointer outline-none hover:bg-secondary;
+            &.active {
+                @apply bg-brand text-on-brand font-bold;
+            }
+        }
+    }
+
+    /* End Settings */
 }
 
 @layer utilities {}

@@ -58,15 +58,15 @@ new class extends Component
 };
 ?>
 
-<div class="flex h-dvh flex-col text-white">
+<div class="flex h-dvh flex-col text-primary">
     <div class="shrink-0 space-y-1 p-6 pb-2">
         <h1 class="text-2xl font-extrabold">Compression Result</h1>
-        <p class="text-sm text-white/60">Summary of your compressed images.</p>
+        <p class="text-sm text-primary/60">Summary of your compressed images.</p>
     </div>
 
     <div class="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
         @if ($expired)
-            <div class="rounded-xl bg-secondary p-6 text-sm text-white/60">
+            <div class="rounded-xl bg-secondary p-6 text-sm text-primary/60">
                 Result data has expired. Please compress your images again.
             </div>
         @else
@@ -82,7 +82,7 @@ new class extends Component
                                 {{ $failedCount }} failed
                             </span>
                         @endif
-                        <span class="rounded-full bg-white/10 px-3 py-1 text-white/70">
+                        <span class="rounded-full bg-primary/10 px-3 py-1 text-primary/70">
                             {{ $this->formatBytes($totalOriginalSize) }} → {{ $this->formatBytes($totalNewSize) }}
                         </span>
                     </div>
@@ -90,8 +90,8 @@ new class extends Component
 
                 <div class="mt-4 overflow-x-auto">
                     <table class="w-full min-w-[640px] text-left text-sm">
-                        <thead class="text-white/50">
-                            <tr class="border-b border-white/10">
+                        <thead class="text-primary/50">
+                            <tr class="border-b border-primary/10">
                                 <th class="py-2 pr-3 font-medium">File</th>
                                 <th class="py-2 pr-3 font-medium">Status</th>
                                 <th class="py-2 pr-3 text-right font-medium">Original</th>
@@ -104,7 +104,7 @@ new class extends Component
                             @foreach ($results as $index => $result)
                                 <tr
                                     wire:key="result-{{ $index }}"
-                                    class="border-b border-white/5 last:border-0"
+                                    class="border-b border-primary/5 last:border-0"
                                 >
                                     <td class="max-w-[180px] truncate py-3 pr-3" title="{{ $result['source'] }}">
                                         {{ basename($result['source']) }}
@@ -127,7 +127,7 @@ new class extends Component
                                     <td class="py-3 pr-3 text-right tabular-nums">
                                         {{ $result['saved_percent'] ? $result['saved_percent'].'%' : '-' }}
                                     </td>
-                                    <td class="max-w-[200px] break-all py-3 text-white/60">
+                                    <td class="max-w-[200px] break-all py-3 text-primary/60">
                                         @if ($result['output'])
                                             {{ basename($result['output']) }}
                                         @else

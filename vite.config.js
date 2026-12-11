@@ -19,6 +19,16 @@ export default defineConfig({
                     ],
                     fallbacks: ['system-ui', 'sans-serif'],
                     optimizedFallbacks: false
+                }),
+                google('Comfortaa', {
+                    weights: [300, 400, 500, 600, 700],
+                    styles: ['normal', 'italic'],
+                    display: 'swap',
+                    preload: [
+                        { weight: 600 },
+                    ],
+                    fallbacks: ['system-ui', 'sans-serif'],
+                    optimizedFallbacks: false
                 })
             ],
         }),
