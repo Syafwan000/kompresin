@@ -47,15 +47,15 @@ new class extends Component
     {
         try {
             $picked = Dialog::new()
-                ->title('Choose images')
-                ->button('Choose')
+                ->title(__('Choose images'))
+                ->button(__('Choose'))
                 ->defaultPath($this->output_folder)
                 ->files()
                 ->multiple()
-                ->filter('Gambar', ['jpg', 'jpeg', 'png', 'webp'])
+                ->filter(__('Images'), ['jpg', 'jpeg', 'png', 'webp'])
                 ->open();
         } catch (\Throwable $e) {
-            $this->addError('dialog', 'Gagal membuka dialog file: ' . $e->getMessage());
+            $this->addError('dialog', __('Failed to open file dialog: :message', ['message' => $e->getMessage()]));
 
             return;
         }
@@ -69,7 +69,7 @@ new class extends Component
         $merged = array_values(array_merge($this->selected_files, $paths));
 
         if (count($merged) > self::MAX_FILES) {
-            $this->addError('selected_files', 'Maksimal ' . self::MAX_FILES . ' file yang bisa dipilih.');
+            $this->addError('selected_files', __('Max :count files', ['count' => self::MAX_FILES]));
 
             return;
         }
@@ -199,15 +199,15 @@ new class extends Component
 
 <div class="page-content">
     {{-- Header --}}
-    <livewire:page-header title="Compress Image">
-        Select up to {{ $max_files }} images. Compressed files will be saved in the selected folder.
+    <livewire:page-header :title="__('Compress Image')">
+        {{ __('Select up to :count images. Compressed files will be saved in the selected folder.', ['count' => $max_files]) }}
         <livewire:slot name="note">
-            Max {{ $max_files }} files
+            {{ __('Max :count files', ['count' => $max_files]) }}
         </livewire:slot>
     </livewire:page-header>
 
     {{-- Content --}}
-    <div class="flex flex-col gap-6 overflow-y-auto">
+    <div class="flex flex-col gap-6 overflow-y-auto h-[calc(100dvh-175px)]">
         {{-- Process Section --}}
         <div class="grid grid-cols-1 gap-4">
             <div class="rounded-xl bg-secondary p-4">
@@ -218,7 +218,7 @@ new class extends Component
                             type="button"
                             wire:click="clearFiles"
                             class="text-xs text-red-300 cursor-pointer mb-4">
-                            Hapus semua
+                            {{ __('Clear all') }}
                         </button>
                     @endif
                 </div>
@@ -245,12 +245,12 @@ new class extends Component
                         accept=".jpg,.jpeg,.png,.webp"
                         class="hidden">
                     <i class="icon-[ic--round-add-photo-alternate] text-2xl"></i>
-                    <p class="mt-2 font-bold" x-text="dragging ? 'Drop to add an image' : 'Click to select an image or drag an image here'"></p>
+                    <p class="mt-2 font-bold" x-text="dragging ? @js(__('Drop to add an image')) : @js(__('Click to select an image or drag an image here'))"></p>
                     <p class="mt-1 text-xs opacity-70">
-                        JPG, PNG, WebP · max 50 MB per file · max {{ $max_files }} file
+                        {{ __('JPG, PNG, WebP · max :size MB per file · max :count file', ['size' => 50, 'count' => $max_files]) }}
                     </p>
                     <div wire:loading wire:target="pickFiles, selected_files" class="mt-2 text-xs">
-                        Adding files...
+                        {{ __('Adding files...') }}
                     </div>
                 </div>
                 @error('selected_files')
@@ -262,9 +262,7 @@ new class extends Component
                     <ul class="mt-4 space-y-2">
                         @foreach ($selected_files as $index => $file)
                             @php($label = is_string($file) ? basename($file) : $file->getClientOriginalName())
-                            <li
-                                wire:key="selected-file-{{ $index }}"
-                                class="flex items-center gap-3 rounded-lg bg-surface/60 px-3 py-2">
+                            <li wire:key="selected-file-{{ $index }}" class="flex items-center gap-3 rounded-lg bg-surface/60 px-3 py-2">
                                 <i class="icon-[ic--round-image] shrink-0 text-brand"></i>
                                 <span class="min-w-0 flex-1 truncate text-sm" title="{{ $label }}">
                                     {{ $label }}
@@ -272,7 +270,7 @@ new class extends Component
                                 <button
                                     type="button"
                                     wire:click="removeFile({{ $index }})"
-                                    class="shrink-0 text-primary/50 transition hover:text-red-300">
+                                    class="flex justify-center items-center shrink-0 text-primary/50 transition cursor-pointer hover:text-red-300">
                                     <i class="icon-[ic--round-close]"></i>
                                 </button>
                             </li>
@@ -280,13 +278,13 @@ new class extends Component
                     </ul>
                 @else
                     <p class="mt-4 rounded-lg border border-dashed border-primary/15 px-3 py-6 text-center text-sm text-primary/50">
-                        No files selected yet.
+                        {{ __('No files selected yet.') }}
                     </p>
                 @endif
 
                 {{-- Format Output --}}
                 <div class="flex flex-col gap-1 mt-4">
-                    <label for="format-compress" class="block text-sm text-primary/70">Format Output</label>
+                    <label for="format-compress" class="block text-sm text-primary/70">{{ __('Format Output') }}</label>
                     <select
                         id="format-compress"
                         wire:model.live="format"
@@ -302,7 +300,7 @@ new class extends Component
 
                 {{-- Output Folder --}}
                 <div class="flex flex-col gap-1 mt-4">
-                    <label class="block text-sm text-primary/70">Output Folder</label>
+                    <label class="block text-sm text-primary/70">{{ __('Output Folder') }}</label>
                     <div class="flex gap-2">
                         <input
                             type="text"
@@ -314,7 +312,7 @@ new class extends Component
                             wire:loading.attr="disabled"
                             wire:target="pickOutputFolder"
                             class="shrink-0 rounded-lg bg-primary/10 px-3 text-sm transition-all duration-150 ease-in-out outline-none cursor-pointer hover:bg-primary/15 disabled:opacity-50">
-                            Choose
+                            {{ __('Choose') }}
                         </button>
                     </div>
                     @error('output_folder')
@@ -329,22 +327,22 @@ new class extends Component
             wire:click="compress"
             wire:loading.attr="disabled"
             wire:target="compress"
-            class="w-full rounded-lg bg-brand px-4 py-3 font-extrabold text-on-brand transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+            class="w-full rounded-lg bg-brand px-4 py-3 font-extrabold text-on-brand transition cursor-pointer hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             @disabled(!$selected_files)>
-            <span wire:loading.remove wire:target="compress">Compress</span>
-            <span wire:loading wire:target="compress">Processing...</span>
+            <span wire:loading.remove wire:target="compress">{{ __('Compress') }}</span>
+            <span wire:loading wire:target="compress">{{ __('Processing...') }}</span>
         </button>
 
         @if ($result_token)
             <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
-                <span>Compression complete. The result opened in a new window.</span>
+                <span>{{ __('Compression complete. The result opened in a new window.') }}</span>
                 <button
                     type="button"
                     wire:click="openResultWindow"
                     wire:loading.attr="disabled"
                     wire:target="openResultWindow"
                     class="cursor-pointer rounded-lg bg-primary/10 px-3 py-1.5 text-xs transition hover:bg-primary/15 disabled:opacity-50">
-                    Buka lagi
+                    {{ __('Open again') }}
                 </button>
             </div>
         @endif

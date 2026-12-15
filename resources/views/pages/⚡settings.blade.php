@@ -34,20 +34,23 @@ new class extends Component
     {
         $this->language = in_array($language, ['en', 'id']) ? $language : 'id';
         Settings::set('language', $this->language);
+        app()->setLocale($this->language);
+
+        $this->redirectRoute('settings', navigate: true);
     }
 };
 ?>
 
 <div class="page-content">
     {{-- Header --}}
-    <livewire:page-header title="Settings">
-        Configure the application settings according to your preferences.
+    <livewire:page-header :title="__('Settings')">
+        {{ __('Configure the application settings according to your preferences.') }}
     </livewire:page-header>
 
     {{-- Content --}}
     <div class="flex flex-col gap-3 overflow-y-auto h-[calc(100dvh-152px)]">
         {{-- Preferences --}}
-        <livewire:group-settings title="Preferences">
+        <livewire:group-settings :title="__('Preferences')">
             {{-- (Theme) --}}
             <div x-data="{
                 theme: @js($theme),
@@ -58,12 +61,12 @@ new class extends Component
                 }
             }" class="space-y-1">
                 <div class="flex justify-between items-center text-sm text-primary/70">
-                    <label for="theme-app">Theme</label>
+                    <label for="theme-app">{{ __('Theme') }}</label>
                 </div>
                 <div class="button-group">
-                    <button type="button" @click="setTheme('system')" :class="theme === 'system' && 'active'">System</button>
-                    <button type="button" @click="setTheme('light')" :class="theme === 'light' && 'active'">Light</button>
-                    <button type="button" @click="setTheme('dark')" :class="theme === 'dark' && 'active'">Dark</button>
+                    <button type="button" @click="setTheme('system')" :class="theme === 'system' && 'active'">{{ __('System') }}</button>
+                    <button type="button" @click="setTheme('light')" :class="theme === 'light' && 'active'">{{ __('Light') }}</button>
+                    <button type="button" @click="setTheme('dark')" :class="theme === 'dark' && 'active'">{{ __('Dark') }}</button>
                 </div>
             </div>
             {{-- (Language) --}}
@@ -75,19 +78,19 @@ new class extends Component
                 }
             }" class="space-y-1">
                 <div class="flex justify-between items-center text-sm text-primary/70">
-                    <label for="language-app">Language</label>
+                    <label for="language-app">{{ __('Language') }}</label>
                 </div>
                 <div class="button-group">
-                    <button type="button" @click="setLanguage('en')" :class="language === 'en' && 'active'">English</button>
-                    <button type="button" @click="setLanguage('id')" :class="language === 'id' && 'active'">Indonesian</button>
+                    <button type="button" @click="setLanguage('en')" :class="language === 'en' && 'active'">{{ __('English') }}</button>
+                    <button type="button" @click="setLanguage('id')" :class="language === 'id' && 'active'">{{ __('Indonesian') }}</button>
                 </div>
             </div>
         </livewire:group-settings>
         {{-- Compress Image --}}
-        <livewire:group-settings title="Compress Image">
+        <livewire:group-settings :title="__('Compress Image')">
             <div x-data="{ quality: @js($quality) }" class="space-y-1">
                 <div class="flex justify-between items-center text-sm text-primary/70">
-                    <label for="quality-compress">Quality</label>
+                    <label for="quality-compress">{{ __('Quality') }}</label>
                     <span x-text="quality"></span>
                 </div>
                 <input

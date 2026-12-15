@@ -19,19 +19,19 @@ new class extends Component
         <div class="wrapper-list">
             <livewire:sidebar-menu
                 wire:key="compress"
-                name="Compress Image"
+                :name="__('Compress Image')"
                 route="compress"
                 icon="icon-[ic--round-compress]">
             </livewire:sidebar-menu>
             <livewire:sidebar-menu
                 wire:key="enhance"
-                name="Enhance Image"
+                :name="__('Enhance Image')"
                 route="enhance"
                 icon="icon-[ic--outline-camera-enhance]">
             </livewire:sidebar-menu>
             <livewire:sidebar-menu
                 wire:key="about"
-                name="About"
+                :name="__('About')"
                 route="about"
                 icon="icon-[ic--outline-info]">
             </livewire:sidebar-menu>
@@ -39,7 +39,7 @@ new class extends Component
         <div class="wrapper-list">
             <livewire:sidebar-menu
                 wire:key="settings"
-                name="Settings"
+                :name="__('Settings')"
                 route="settings"
                 icon="icon-[ic--outline-settings]">
             </livewire:sidebar-menu>

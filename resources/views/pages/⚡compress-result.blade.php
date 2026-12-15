@@ -60,26 +60,26 @@ new class extends Component
 
 <div class="flex h-dvh flex-col text-primary">
     <div class="shrink-0 space-y-1 p-6 pb-2">
-        <h1 class="text-2xl font-extrabold">Compression Result</h1>
-        <p class="text-sm text-primary/60">Summary of your compressed images.</p>
+        <h1 class="text-2xl font-extrabold">{{ __('Compression Result') }}</h1>
+        <p class="text-sm text-primary/60">{{ __('Summary of your compressed images.') }}</p>
     </div>
 
     <div class="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
         @if ($expired)
             <div class="rounded-xl bg-secondary p-6 text-sm text-primary/60">
-                Result data has expired. Please compress your images again.
+                {{ __('Result data has expired. Please compress your images again.') }}
             </div>
         @else
             <section class="rounded-xl bg-secondary p-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <h2 class="font-bold">Result</h2>
+                    <h2 class="font-bold">{{ __('Result') }}</h2>
                     <div class="flex gap-2 text-xs">
                         <span class="rounded-full bg-emerald-500/15 px-3 py-1 text-emerald-300">
-                            {{ $successCount }} success
+                            {{ $successCount }} {{ __('success') }}
                         </span>
                         @if ($failedCount)
                             <span class="rounded-full bg-red-500/15 px-3 py-1 text-red-300">
-                                {{ $failedCount }} failed
+                                {{ $failedCount }} {{ __('failed') }}
                             </span>
                         @endif
                         <span class="rounded-full bg-primary/10 px-3 py-1 text-primary/70">
@@ -92,12 +92,12 @@ new class extends Component
                     <table class="w-full min-w-[640px] text-left text-sm">
                         <thead class="text-primary/50">
                             <tr class="border-b border-primary/10">
-                                <th class="py-2 pr-3 font-medium">File</th>
-                                <th class="py-2 pr-3 font-medium">Status</th>
-                                <th class="py-2 pr-3 text-right font-medium">Original</th>
-                                <th class="py-2 pr-3 text-right font-medium">New</th>
-                                <th class="py-2 pr-3 text-right font-medium">Saved</th>
-                                <th class="py-2 font-medium">Output</th>
+                                <th class="py-2 pr-3 font-medium">{{ __('File') }}</th>
+                                <th class="py-2 pr-3 font-medium">{{ __('Status') }}</th>
+                                <th class="py-2 pr-3 text-right font-medium">{{ __('Original') }}</th>
+                                <th class="py-2 pr-3 text-right font-medium">{{ __('New') }}</th>
+                                <th class="py-2 pr-3 text-right font-medium">{{ __('Saved') }}</th>
+                                <th class="py-2 font-medium">{{ __('Output') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -115,7 +115,7 @@ new class extends Component
                                             'bg-emerald-500/15 text-emerald-300' => $result['status'] === 'success',
                                             'bg-red-500/15 text-red-300' => $result['status'] !== 'success',
                                         ])>
-                                            {{ $result['status'] === 'success' ? 'Success' : 'Failed' }}
+                                            {{ $result['status'] === 'success' ? __('Success') : __('Failed') }}
                                         </span>
                                     </td>
                                     <td class="py-3 pr-3 text-right tabular-nums">

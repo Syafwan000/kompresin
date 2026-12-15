@@ -10,7 +10,7 @@ new class extends Component
 
 <div class="page-content">
     {{-- Header --}}
-    <livewire:page-header title="About"></livewire:page-header>
+    <livewire:page-header :title="__('About')"></livewire:page-header>
 
     {{-- Content --}}
     <div>
