@@ -195,9 +195,8 @@ new class extends Component
 };
 ?>
 
-{{-- Page Content --}}
 <div class="page-content">
-    {{-- Page Header --}}
+    {{-- Header --}}
     <livewire:page-header title="Compress Image">
         Select up to {{ $max_files }} images. Compressed files will be saved in the selected folder.
         <livewire:slot name="note">
@@ -205,7 +204,7 @@ new class extends Component
         </livewire:slot>
     </livewire:page-header>
 
-    {{-- Page Body --}}
+    {{-- Content --}}
     <div class="flex flex-col gap-6 overflow-y-auto">
         {{-- Process Section --}}
         <div class="grid grid-cols-1 gap-4">

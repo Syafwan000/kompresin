@@ -9,11 +9,12 @@ new class extends Component
 ?>
 
 <div class="page-content">
+    {{-- Header --}}
     <livewire:page-header title="Settings">
         Configure the application settings according to your preferences.
     </livewire:page-header>
 
-    {{-- Settings Section --}}
+    {{-- Content --}}
     <div class="flex flex-col gap-3 overflow-y-auto h-[calc(100dvh-152px)]">
         {{-- Preferences --}}
         <livewire:group-settings title="Preferences">
