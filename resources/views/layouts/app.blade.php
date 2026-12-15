@@ -5,10 +5,12 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>{{ $title ?? config('app.name') }}</title>
         <script>
+            window.__theme = @js(\Native\Desktop\Facades\Settings::get('theme', 'system'));
+
             document.documentElement.classList.toggle(
                 'dark',
-                localStorage.theme === 'dark' ||
-                    (localStorage.theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches),
+                window.__theme === 'dark' ||
+                    (window.__theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches),
             );
         </script>
         @vite(['resources/css/app.css', 'resources/js/app.js'])

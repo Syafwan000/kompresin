@@ -6,6 +6,7 @@ use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Native\Desktop\Dialog;
+use Native\Desktop\Facades\Settings;
 use Native\Desktop\Facades\Window;
 
 new class extends Component
@@ -29,6 +30,7 @@ new class extends Component
     public function mount(): void
     {
         $this->output_folder = storage_path('/Users/username/Downloads');
+        $this->quality = Settings::get('quality', 80);
     }
 
     protected function rules(): array

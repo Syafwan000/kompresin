@@ -1,10 +1,40 @@
 <?php
 
 use Livewire\Component;
+use Native\Desktop\Facades\Settings;
 
 new class extends Component
 {
-    //
+    public string $theme = 'system';
+
+    public int $quality = 80;
+
+    public string $language = 'id';
+
+    public function mount(): void
+    {
+        $this->theme = Settings::get('theme', 'system');
+        $this->quality = Settings::get('quality', 80);
+        $this->language = Settings::get('language', 'id');
+    }
+
+    public function setTheme(string $theme): void
+    {
+        $this->theme = in_array($theme, ['system', 'light', 'dark']) ? $theme : 'system';
+        Settings::set('theme', $this->theme);
+    }
+
+    public function setQuality(int $quality): void
+    {
+        $this->quality = $quality;
+        Settings::set('quality', $this->quality);
+    }
+
+    public function setLanguage(string $language): void
+    {
+        $this->language = in_array($language, ['en', 'id']) ? $language : 'id';
+        Settings::set('language', $this->language);
+    }
 };
 ?>
 
@@ -20,10 +50,11 @@ new class extends Component
         <livewire:group-settings title="Preferences">
             {{-- (Theme) --}}
             <div x-data="{
-                theme: localStorage.theme ?? 'system',
+                theme: @js($theme),
                 setTheme(theme) {
                     this.theme = theme;
                     window.setTheme(theme);
+                    $wire.setTheme(theme);
                 }
             }" class="space-y-1">
                 <div class="flex justify-between items-center text-sm text-primary/70">
@@ -36,24 +67,39 @@ new class extends Component
                 </div>
             </div>
             {{-- (Language) --}}
-            <div x-data="{ language: 'en' }" class="space-y-1">
+            <div x-data="{
+                language: @js($language),
+                setLanguage(language) {
+                    this.language = language;
+                    $wire.setLanguage(language);
+                }
+            }" class="space-y-1">
                 <div class="flex justify-between items-center text-sm text-primary/70">
                     <label for="language-app">Language</label>
                 </div>
                 <div class="button-group">
-                    <button type="button" @click="language = 'en'" :class="language === 'en' && 'active'">English</button>
-                    <button type="button" @click="language = 'id'" :class="language === 'id' && 'active'">Indonesia</button>
+                    <button type="button" @click="setLanguage('en')" :class="language === 'en' && 'active'">English</button>
+                    <button type="button" @click="setLanguage('id')" :class="language === 'id' && 'active'">Indonesian</button>
                 </div>
             </div>
         </livewire:group-settings>
         {{-- Compress Image --}}
         <livewire:group-settings title="Compress Image">
-            <div x-data="{ quality: 80 }" class="space-y-1">
+            <div x-data="{ quality: @js($quality) }" class="space-y-1">
                 <div class="flex justify-between items-center text-sm text-primary/70">
                     <label for="quality-compress">Quality</label>
                     <span x-text="quality"></span>
                 </div>
-                <input type="range" x-on:input="quality = $event.target.value" id="quality-compress" min="10" max="100" step="10" value="80" class="w-full accent-brand outline-none">
+                <input
+                    type="range"
+                    min="10"
+                    max="100"
+                    step="10"
+                    :value="quality"
+                    x-on:input="quality = $event.target.value"
+                    x-on:change="$wire.setQuality(Number(quality))"
+                    id="quality-compress"
+                    class="w-full accent-brand outline-none">
             </div>
         </livewire:group-settings>
     </div>

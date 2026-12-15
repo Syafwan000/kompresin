@@ -1,7 +1,7 @@
 const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
 
-const applyTheme = () => {
-    const theme = localStorage.theme;
+const applyTheme = (theme = window.__theme ?? 'system') => {
+    window.__theme = theme;
 
     document.documentElement.classList.toggle(
         'dark',
@@ -9,16 +9,11 @@ const applyTheme = () => {
     );
 };
 
+// Load, Change Page and Change System Theme
 applyTheme();
-document.addEventListener('livewire:navigated', applyTheme);
-prefersDark.addEventListener('change', applyTheme);
+document.addEventListener('livewire:navigated', () => applyTheme());
+prefersDark.addEventListener('change', () => applyTheme());
 
 window.setTheme = (theme) => {
-    if (theme === 'system') {
-        localStorage.removeItem('theme');
-    } else {
-        localStorage.theme = theme;
-    }
-
-    applyTheme();
+    applyTheme(theme);
 };
