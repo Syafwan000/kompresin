@@ -19,7 +19,9 @@
     <body class="root">
         <livewire:title-bar />
         <main class="main-content">
-            <livewire:sidebar />
+            @unless(request()->routeIs('compress.result'))
+                <livewire:sidebar />
+            @endunless
             <section class="main-section">
                 <div class="main-wrapper">
                     {{ $slot }}

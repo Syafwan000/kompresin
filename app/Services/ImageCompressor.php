@@ -5,17 +5,9 @@ namespace App\Services;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\Format;
 use Intervention\Image\ImageManager;
+use RuntimeException;
 use Throwable;
 
-/**
- * Kompresi gambar TANPA mengubah dimensi (tidak ada resize/scale).
- *
- * Simpan di: app/Services/ImageCompressor.php
- *
- * Catatan v4: nama method Intervention (usingDriver/decodePath/encodeUsingFormat)
- * ada di satu tempat saja, yaitu method compressFile() di bawah. Kalau error
- * "method not found", cek dokumentasi versi yang ter-install lalu ganti di situ.
- */
 class ImageCompressor
 {
     public const MAX_FILE_BYTES = 50 * 1024 * 1024;
@@ -26,30 +18,27 @@ class ImageCompressor
 
     public const ALLOWED_OUTPUT = ['jpg', 'webp', 'png'];
 
-    private ImageManager $manager;
-
-    public function __construct()
-    {
-        $this->manager = new ImageManager(Driver::class); // alternatif: ImageManager::usingDriver(Driver::class)
-    }
+    private ?ImageManager $manager = null;
 
     /**
-     * @param  string  $sourcePath  path file asli
-     * @param  string  $outputFolder  folder tujuan
-     * @param  string  $format  jpg | webp | png
-     * @param  int  $quality  1-100 (diabaikan untuk png)
-     * @param  ?string  $originalName  nama asli file (untuk file upload yang namanya acak)
+     * The $output_folder argument name matches the existing caller (named argument).
+     *
      * @return array{status:string, message:string, source:string, output:?string, original_size:int, new_size:int, saved_percent:float}
      */
-    public function compress(string $sourcePath, string $outputFolder, string $format = 'webp', int $quality = 80, ?string $originalName = null): array
-    {
+    public function compress(
+        string $source_path,
+        string $output_folder,
+        string $format = 'webp',
+        int $quality = 80,
+        ?string $original_name = null,
+    ): array {
         $format = strtolower($format);
         $quality = max(1, min(100, $quality));
 
         $result = [
             'status' => 'failed',
             'message' => '',
-            'source' => $sourcePath,
+            'source' => $source_path,
             'output' => null,
             'original_size' => 0,
             'new_size' => 0,
@@ -57,19 +46,16 @@ class ImageCompressor
         ];
 
         try {
-            $this->validate($sourcePath, $outputFolder, $format);
+            $result['original_size'] = $this->validate($source_path, $output_folder, $format);
 
-            $result['original_size'] = filesize($sourcePath);
-            $outputPath = $this->uniqueOutputPath($originalName ?? $sourcePath, $outputFolder, $format);
+            $output_path = $this->uniqueOutputPath($original_name ?? $source_path, $output_folder, $format);
+            $this->encodeAndSave($source_path, $output_path, $format, $quality);
 
-            $this->compressFile($sourcePath, $outputPath, $format, $quality);
-
-            $newSize = filesize($outputPath);
-            $result['output'] = $outputPath;
-            $result['new_size'] = $newSize;
-            $result['saved_percent'] = round((1 - $newSize / $result['original_size']) * 100, 1);
+            $result['output'] = $output_path;
+            $result['new_size'] = (int) filesize($output_path);
+            $result['saved_percent'] = round((1 - $result['new_size'] / $result['original_size']) * 100, 1);
             $result['status'] = 'success';
-            $result['message'] = 'Berhasil dikompres.';
+            $result['message'] = 'Compressed successfully.';
         } catch (Throwable $e) {
             $result['message'] = $e->getMessage();
         }
@@ -77,72 +63,88 @@ class ImageCompressor
         return $result;
     }
 
-    /** Satu-satunya tempat yang memanggil Intervention Image. */
-    private function compressFile(string $source, string $output, string $format, int $quality): void
+    // Encode the image and save it to the output path
+    private function encodeAndSave(string $source, string $output, string $format, int $quality): void
     {
-        $image = $this->manager->decodePath($source); // alternatif: decode()
+        $image = $this->manager()->decodePath($source);
 
-        // Tidak ada scale()/resize(), jadi dimensi pixel tetap sama.
         $encoded = match ($format) {
             'jpg' => $image->encodeUsingFormat(Format::JPEG, quality: $quality),
             'webp' => $image->encodeUsingFormat(Format::WEBP, quality: $quality),
-            'png' => $image->encodeUsingFormat(Format::PNG), // PNG lossless, tanpa quality
+            'png' => $image->encodeUsingFormat(Format::PNG),
         };
 
         $encoded->save($output);
     }
 
-    private function validate(string $source, string $outputFolder, string $format): void
+    // Create instance of ImageManager
+    private function manager(): ImageManager
+    {
+        return $this->manager ??= new ImageManager(Driver::class);
+    }
+
+    // Validate the input file
+    private function validate(string $source, string $outputFolder, string $format): int
     {
         if (! is_file($source)) {
-            throw new \RuntimeException('File tidak ditemukan.');
+            throw new RuntimeException('File not found.');
         }
 
         if (! in_array($format, self::ALLOWED_OUTPUT, true)) {
-            throw new \RuntimeException("Format output '{$format}' tidak didukung.");
+            throw new RuntimeException("Output format '{$format}' is not supported.");
         }
 
-        $size = filesize($source);
+        $size = (int) filesize($source);
         if ($size > self::MAX_FILE_BYTES) {
             $mb = round($size / 1024 / 1024, 1);
             $max = self::MAX_FILE_BYTES / 1024 / 1024;
-            throw new \RuntimeException("Ukuran {$mb} MB melebihi batas {$max} MB.");
+
+            throw new RuntimeException("File size {$mb} MB exceeds the {$max} MB limit.");
         }
 
-        // Cek tipe & resolusi tanpa membuka seluruh gambar (hemat memori).
-        // Pakai MIME, bukan ekstensi, karena file upload tersimpan sebagai *.tmp.
+        // Check type and resolution without loading the full image into memory.
+        // Use MIME, not extension, because uploads are stored as *.tmp files.
         $info = @getimagesize($source);
         if ($info === false) {
-            throw new \RuntimeException('File bukan gambar yang valid atau rusak.');
+            throw new RuntimeException('File is not a valid or readable image.');
         }
 
         $mime = $info['mime'] ?? '';
         if (! in_array($mime, self::ALLOWED_INPUT_MIMES, true)) {
-            throw new \RuntimeException('Format gambar tidak didukung. Gunakan JPG, PNG, atau WebP.');
+            throw new RuntimeException('Image format is not supported. Use JPG, PNG, or WebP.');
         }
 
         $pixels = $info[0] * $info[1];
         if ($pixels > self::MAX_PIXELS) {
             $mp = round($pixels / 1_000_000, 1);
             $max = self::MAX_PIXELS / 1_000_000;
-            throw new \RuntimeException("Resolusi {$mp} MP melebihi batas {$max} MP.");
+
+            throw new RuntimeException("Resolution {$mp} MP exceeds the {$max} MP limit.");
         }
 
         if (! is_dir($outputFolder) && ! @mkdir($outputFolder, 0775, true)) {
-            throw new \RuntimeException('Folder tujuan tidak bisa dibuat.');
+            throw new RuntimeException('Output folder could not be created.');
         }
         if (! is_writable($outputFolder)) {
-            throw new \RuntimeException('Folder tujuan tidak bisa ditulis.');
+            throw new RuntimeException('Output folder is not writable.');
         }
+
+        return $size;
     }
 
-    /** Hindari menimpa file: nama.webp, nama_compressed.webp, nama_compressed_2.webp, ... */
+    // Anticipate & avoid if there is file has the same name in the output folder. example: name_compressed.webp, name_compressed_2.webp, name_compressed_3.webp, ...
     private function uniqueOutputPath(string $source, string $folder, string $format): string
     {
-        $name = pathinfo($source, PATHINFO_FILENAME);
+        $name = pathinfo(basename(str_replace('\\', '/', $source)), PATHINFO_FILENAME);
+
+        if ($name === '') {
+            $name = 'image';
+        }
+
         $dir = rtrim($folder, '/\\').DIRECTORY_SEPARATOR;
 
         $candidate = $dir.$name.'_compressed.'.$format;
+
         $i = 2;
         while (file_exists($candidate)) {
             $candidate = $dir.$name."_compressed_{$i}.".$format;

@@ -22,6 +22,6 @@ new class extends Component
         <i class="icon-[ic--round-minimize] text-lg"></i>
     </button>
     <button type="button" wire:click="close" class="group">
-        <i class="icon-[ic--round-close] text-lg group-hover:bg-red-300"></i>
+        <i class="icon-[ic--round-close] text-lg group-hover:text-red-500 group-hover:dark:text-red-300"></i>
     </button>
 </div>

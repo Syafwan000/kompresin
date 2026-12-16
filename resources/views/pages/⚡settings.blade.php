@@ -26,7 +26,7 @@ new class extends Component
 
     public function setQuality(int $quality): void
     {
-        $this->quality = $quality;
+        $this->quality = max(1, min(100, $quality));
         Settings::set('quality', $this->quality);
     }
 

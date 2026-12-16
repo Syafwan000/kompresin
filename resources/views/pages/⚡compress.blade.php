@@ -132,11 +132,11 @@ new class extends Component
             $originalName = is_string($file) ? basename($file) : $file->getClientOriginalName();
 
             $results[] = $compressor->compress(
-                sourcePath: $sourcePath,
+                source_path: $sourcePath,
                 output_folder: $this->output_folder,
                 format: $this->format,
                 quality: (int) $this->quality,
-                originalName: $originalName,
+                original_name: $originalName,
             );
         }
 
@@ -155,12 +155,11 @@ new class extends Component
             'failedCount' => $failedCount,
         ], now()->addMinutes(30));
 
-        try {
-            $this->openNativeResultWindow($token);
-            $this->result_token = $token;
-            $this->resetErrorBag('window');
-        } catch (\Throwable $e) {
-            $this->addError('window', 'Gagal membuka window hasil: '.$e->getMessage());
+        $this->result_token = $token;
+        $this->openResultWindow();
+
+        if ($this->getErrorBag()->has('window')) {
+            $this->result_token = null;
         }
     }
 
@@ -171,28 +170,23 @@ new class extends Component
         }
 
         try {
-            $this->openNativeResultWindow($this->result_token);
+            Window::open('compress-result-' . $this->result_token)
+                ->route('compress.result', ['token' => $this->result_token])
+                ->title('Compression Result')
+                ->width(960)
+                ->height(640)
+                ->minWidth(760)
+                ->minHeight(520)
+                ->titleBarHidden()
+                ->hideMenu()
+                ->minimizable(true)
+                ->maximizable(true)
+                ->closable(true)
+                ->resizable(true);
             $this->resetErrorBag('window');
         } catch (\Throwable $e) {
             $this->addError('window', 'Gagal membuka window hasil: '.$e->getMessage());
         }
-    }
-
-    private function openNativeResultWindow(string $token): void
-    {
-        Window::open('compress-result-'.$token)
-            ->route('compress.result', ['token' => $token])
-            ->title('Compression Result')
-            ->width(960)
-            ->height(640)
-            ->minWidth(760)
-            ->minHeight(520)
-            ->titleBarHidden()
-            ->hideMenu()
-            ->minimizable(true)
-            ->maximizable(true)
-            ->closable(true)
-            ->resizable(true);
     }
 };
 ?>
@@ -211,13 +205,52 @@ new class extends Component
         {{-- Process Section --}}
         <div class="grid grid-cols-1 gap-4">
             <div class="rounded-xl bg-secondary p-4">
-                {{-- Filepicker (Input) --}}
+                {{-- Format Output --}}
+                <div class="flex flex-col gap-1 mb-4">
+                    <label for="format-compress" class="block text-sm text-primary/70">{{ __('Format Output') }}</label>
+                    <select
+                        id="format-compress"
+                        wire:model.live="format"
+                        class="w-full rounded-lg bg-surface px-3 py-2 text-sm text-primary outline-none focus:ring-2 focus:ring-brand">
+                        <option value="webp">WebP</option>
+                        <option value="jpg">JPG</option>
+                        <option value="png">PNG</option>
+                    </select>
+                    @error('format')
+                        <span class="block text-sm font-medium text-red-500 dark:font-normal dark:text-red-300">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                {{-- Output Folder --}}
+                <div class="flex flex-col gap-1 mb-4">
+                    <label class="block text-sm text-primary/70">{{ __('Output Folder') }}</label>
+                    <div class="flex gap-2">
+                        <input
+                            type="text"
+                            wire:model="output_folder"
+                            class="min-w-0 flex-1 rounded-lg bg-surface px-3 py-2 text-sm text-primary outline-none focus:ring-2 focus:ring-brand">
+                        <button
+                            type="button"
+                            wire:click="pickOutputFolder"
+                            wire:loading.attr="disabled"
+                            wire:target="pickOutputFolder"
+                            class="shrink-0 rounded-lg bg-primary/10 px-3 text-sm transition-all duration-150 ease-in-out outline-none cursor-pointer hover:bg-primary/15 disabled:opacity-50">
+                            {{ __('Choose') }}
+                        </button>
+                    </div>
+                    @error('output_folder')
+                        <span class="block text-sm font-medium text-red-500 dark:font-normal dark:text-red-300">{{ $message }}</span>
+                    @enderror
+                </div>
+
+                {{-- Filepicker (Input & Selected) --}}
+                {{-- (Input) --}}
                 <div class="flex items-center justify-between gap-3">
                     @if($selected_files)
                         <button
                             type="button"
                             wire:click="clearFiles"
-                            class="text-xs text-red-300 cursor-pointer mb-4">
+                            class="text-xs text-red-500 cursor-pointer font-medium mb-3.5 dark:font-normal dark:text-red-300">
                             {{ __('Clear all') }}
                         </button>
                     @endif
@@ -254,10 +287,9 @@ new class extends Component
                     </div>
                 </div>
                 @error('selected_files')
-                    <p class="mt-2 text-sm text-red-300">{{ $message }}</p>
+                    <p class="mt-2 text-sm text-red-500 font-medium dark:font-normal dark:text-red-300">{{ $message }}</p>
                 @enderror
-
-                {{-- Filepicker (Selected Files) --}}
+                {{-- (Selected Files) --}}
                 @if($selected_files)
                     <ul class="mt-4 space-y-2">
                         @foreach ($selected_files as $index => $file)
@@ -270,7 +302,7 @@ new class extends Component
                                 <button
                                     type="button"
                                     wire:click="removeFile({{ $index }})"
-                                    class="flex justify-center items-center shrink-0 text-primary/50 transition cursor-pointer hover:text-red-300">
+                                    class="flex justify-center items-center shrink-0 text-primary/50 transition cursor-pointer font-medium hover:text-red-500 hover:dark:text-red-300 dark:font-normal">
                                     <i class="icon-[ic--round-close]"></i>
                                 </button>
                             </li>
@@ -281,46 +313,9 @@ new class extends Component
                         {{ __('No files selected yet.') }}
                     </p>
                 @endif
-
-                {{-- Format Output --}}
-                <div class="flex flex-col gap-1 mt-4">
-                    <label for="format-compress" class="block text-sm text-primary/70">{{ __('Format Output') }}</label>
-                    <select
-                        id="format-compress"
-                        wire:model.live="format"
-                        class="w-full rounded-lg bg-surface px-3 py-2 text-sm text-primary outline-none focus:ring-2 focus:ring-brand">
-                        <option value="webp">WebP</option>
-                        <option value="jpg">JPG</option>
-                        <option value="png">PNG</option>
-                    </select>
-                    @error('format')
-                        <span class="block text-sm text-red-300">{{ $message }}</span>
-                    @enderror
-                </div>
-
-                {{-- Output Folder --}}
-                <div class="flex flex-col gap-1 mt-4">
-                    <label class="block text-sm text-primary/70">{{ __('Output Folder') }}</label>
-                    <div class="flex gap-2">
-                        <input
-                            type="text"
-                            wire:model="output_folder"
-                            class="min-w-0 flex-1 rounded-lg bg-surface px-3 py-2 text-sm text-primary outline-none focus:ring-2 focus:ring-brand">
-                        <button
-                            type="button"
-                            wire:click="pickOutputFolder"
-                            wire:loading.attr="disabled"
-                            wire:target="pickOutputFolder"
-                            class="shrink-0 rounded-lg bg-primary/10 px-3 text-sm transition-all duration-150 ease-in-out outline-none cursor-pointer hover:bg-primary/15 disabled:opacity-50">
-                            {{ __('Choose') }}
-                        </button>
-                    </div>
-                    @error('output_folder')
-                        <span class="block text-sm text-red-300">{{ $message }}</span>
-                    @enderror
-                </div>
             </div>
         </div>
+
         {{-- Action --}}
         <button
             type="button"
@@ -347,7 +342,7 @@ new class extends Component
             </div>
         @endif
         @error('window')
-            <p class="text-sm text-red-300">{{ $message }}</p>
+            <p class="block text-sm font-medium text-red-500 dark:font-normal dark:text-red-300">{{ $message }}</p>
         @enderror
     </div>
 </div>
