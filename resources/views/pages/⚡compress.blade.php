@@ -145,7 +145,7 @@ new class extends Component
         $successCount = count(array_filter($results, fn (array $r): bool => $r['status'] === 'success'));
         $failedCount = count($results) - $successCount;
 
-        $token = Str::uuid()->toString();
+        $token = 'latest';
 
         Cache::put("compress-result:{$token}", [
             'results' => $results,
@@ -170,7 +170,13 @@ new class extends Component
         }
 
         try {
-            Window::open('compress-result-' . $this->result_token)
+            try {
+                Window::close('compress-result');
+            } catch (\Throwable) {
+                // The result window may not be open yet.
+            }
+
+            Window::open('compress-result')
                 ->route('compress.result', ['token' => $this->result_token])
                 ->title('Compression Result')
                 ->width(880)
