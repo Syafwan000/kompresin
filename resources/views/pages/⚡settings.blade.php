@@ -2,6 +2,7 @@
 
 use Livewire\Component;
 use Native\Desktop\Facades\Settings;
+use Native\Desktop\Facades\Window;
 
 new class extends Component
 {
@@ -22,6 +23,7 @@ new class extends Component
     {
         $this->theme = in_array($theme, ['system', 'light', 'dark']) ? $theme : 'system';
         Settings::set('theme', $this->theme);
+        $this->refreshResultWindow();
     }
 
     public function setQuality(int $quality): void
@@ -36,7 +38,18 @@ new class extends Component
         Settings::set('language', $this->language);
         app()->setLocale($this->language);
 
+        $this->refreshResultWindow();
         $this->redirectRoute('settings', navigate: true);
+    }
+
+    private function refreshResultWindow(): void
+    {
+        try {
+            Window::get('compress-result')
+                ->url(route('compress.result', ['token' => 'latest']));
+        } catch (\Throwable) {
+            // The result window is not open.
+        }
     }
 };
 ?>
