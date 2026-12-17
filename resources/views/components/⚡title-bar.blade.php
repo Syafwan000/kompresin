@@ -17,7 +17,10 @@ new class extends Component
 };
 ?>
 
-<div class="title-bar">
+<div @class([
+    'title-bar',
+    'larger-content' => request()->routeIs('compress.result')
+])>
     <button type="button" wire:click="minimize">
         <i class="icon-[ic--round-minimize] text-lg"></i>
     </button>

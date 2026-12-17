@@ -58,13 +58,13 @@ new class extends Component
 };
 ?>
 
-<div class="flex h-dvh flex-col text-primary">
-    <div class="shrink-0 space-y-1 p-6 pb-2">
-        <h1 class="text-2xl font-extrabold">{{ __('Compression Result') }}</h1>
-        <p class="text-sm text-primary/60">{{ __('Summary of your compressed images.') }}</p>
-    </div>
+<div class="page-content">
+    {{-- Header --}}
+    <livewire:page-header :title="__('Compression Result')">
+        {{ __('Summary of your compressed images.') }}
+    </livewire:page-header>
 
-    <div class="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
+    <div class="min-h-0 flex-1 overflow-y-auto pb-6">
         @if ($expired)
             <div class="rounded-xl bg-secondary p-6 text-sm text-primary/60">
                 {{ __('Result data has expired. Please compress your images again.') }}

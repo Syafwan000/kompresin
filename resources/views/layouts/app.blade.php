@@ -18,7 +18,10 @@
     </head>
     <body class="root">
         <livewire:title-bar />
-        <main class="main-content">
+        <main @class([
+            'main-content',
+            'larger-content' => request()->routeIs('compress.result')
+        ])>
             @unless(request()->routeIs('compress.result'))
                 <livewire:sidebar />
             @endunless

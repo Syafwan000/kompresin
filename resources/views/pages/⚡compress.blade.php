@@ -173,8 +173,8 @@ new class extends Component
             Window::open('compress-result-' . $this->result_token)
                 ->route('compress.result', ['token' => $this->result_token])
                 ->title('Compression Result')
-                ->width(960)
-                ->height(640)
+                ->width(880)
+                ->height(600)
                 ->minWidth(760)
                 ->minHeight(520)
                 ->titleBarHidden()
@@ -185,7 +185,7 @@ new class extends Component
                 ->resizable(true);
             $this->resetErrorBag('window');
         } catch (\Throwable $e) {
-            $this->addError('window', 'Gagal membuka window hasil: '.$e->getMessage());
+            $this->addError('window', 'Gagal membuka window hasil: '. $e->getMessage());
         }
     }
 };

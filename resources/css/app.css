@@ -47,8 +47,24 @@
         @apply font-sans;
     }
 
+    body {
+        @apply select-none cursor-default;
+    }
+
+    input[type="text"], textarea, [contenteditable] {
+        @apply select-text cursor-text;
+    }
+
+    button, a, [role="button"] {
+        @apply cursor-pointer;
+    }
+
+    img {
+        @apply [-webkit-user-drag:none];
+    }
+
     ::-webkit-scrollbar {
-        @apply w-1.5;
+        @apply w-1.5 h-1.5;
     }
 
     ::-webkit-scrollbar-track {
@@ -77,6 +93,9 @@
 
     .title-bar {
         @apply fixed z-5 top-0 left-1/2 -translate-x-1/2 max-w-4xl w-full h-10 flex gap-1 justify-end items-center [-webkit-app-region:drag] text-primary px-4 pt-7;
+        &.larger-content {
+            @apply max-w-full;
+        }
         button {
             @apply transition-all duration-200 ease-in-out flex justify-center items-center outline-none cursor-pointer size-8 rounded-full [-webkit-app-region:no-drag] hover:bg-primary/10 active:bg-primary/40;
         }
@@ -87,6 +106,12 @@
 
     .main-content {
         @apply max-w-4xl h-dvh mx-auto grid grid-cols-12;
+        &.larger-content {
+            @apply max-w-full;
+            section.main-section {
+                @apply col-span-full;
+            }
+        }
         section.main-section {
             @apply col-span-8 bg-secondary p-3;
             .main-wrapper {
