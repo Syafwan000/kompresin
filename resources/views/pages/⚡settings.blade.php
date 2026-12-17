@@ -10,13 +10,13 @@ new class extends Component
 
     public int $quality = 80;
 
-    public string $language = 'id';
+    public string $language = 'en';
 
     public function mount(): void
     {
         $this->theme = Settings::get('theme', 'system');
         $this->quality = Settings::get('quality', 80);
-        $this->language = Settings::get('language', 'id');
+        $this->language = Settings::get('language', 'en');
     }
 
     public function setTheme(string $theme): void

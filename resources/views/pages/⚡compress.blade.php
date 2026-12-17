@@ -181,14 +181,14 @@ new class extends Component
                 ->title('Compression Result')
                 ->width(880)
                 ->height(600)
-                ->minWidth(760)
-                ->minHeight(520)
+                ->minWidth(880)
+                ->minHeight(600)
                 ->titleBarHidden()
                 ->hideMenu()
                 ->minimizable(true)
-                ->maximizable(true)
+                ->maximizable(false)
                 ->closable(true)
-                ->resizable(true);
+                ->resizable(false);
             $this->resetErrorBag('window');
         } catch (\Throwable $e) {
             $this->addError('window', 'Gagal membuka window hasil: '. $e->getMessage());
