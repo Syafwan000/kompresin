@@ -7,6 +7,44 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Local development (NativePHP desktop)
+
+Requirements:
+
+- PHP 8.3 or newer
+- Composer
+- Node.js 22.12 or newer (matches the Electron package requirement)
+- npm
+
+From a fresh clone, run:
+
+```bash
+composer setup
+composer native:dev
+```
+
+`composer setup` now:
+
+- creates `.env` and generates the app key,
+- creates `database/database.sqlite` if it does not exist yet,
+- runs the migrations,
+- installs the root npm dependencies and builds the frontend assets,
+- runs `php artisan native:install --force --no-interaction` through `post-install-cmd`,
+- explicitly runs the Electron binary installer so `electron.exe` is present even when npm scripts are disabled.
+
+`composer native:dev` starts the NativePHP app with `native:run --no-dependencies` and Vite concurrently. Dependencies are expected to already be installed by `composer setup`.
+
+### Troubleshooting
+
+If a fresh install still fails with `Error: Electron uninstall`, reinstall the Electron binary manually:
+
+```bash
+node vendor/nativephp/desktop/resources/electron/node_modules/electron/install.js
+php artisan native:run --no-interaction --no-dependencies
+```
+
+Pressing `Ctrl+C` may make Composer print `Script ... returned with error code 1`. That is just `concurrently` being interrupted; it is not the `Electron uninstall` error. The `Electron uninstall` error only matters when it appears while starting the app.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
