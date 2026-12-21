@@ -2,6 +2,7 @@
 
 use App\Services\ImageCompressor;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -56,6 +57,7 @@ new class extends Component
                 ->open();
         } catch (\Throwable $e) {
             $this->addError('dialog', __('Failed to open file dialog: :message', ['message' => $e->getMessage()]));
+            Log::error('Failed to open file dialog: ' . $e->getMessage());
 
             return;
         }
@@ -90,7 +92,8 @@ new class extends Component
                 ->folders()
                 ->open();
         } catch (\Throwable $e) {
-            $this->addError('dialog', 'Gagal membuka dialog folder: ' . $e->getMessage());
+            $this->addError('dialog', __('Failed to open file dialog: :message', ['message' => $e->getMessage()]));
+            Log::error('Failed to open file dialog: ' . $e->getMessage());
 
             return;
         }
@@ -128,31 +131,31 @@ new class extends Component
         $results = [];
 
         foreach ($this->selected_files as $file) {
-            $sourcePath = is_string($file) ? $file : (string) $file->getRealPath();
-            $originalName = is_string($file) ? basename($file) : $file->getClientOriginalName();
+            $source_path = is_string($file) ? $file : (string) $file->getRealPath();
+            $original_name = is_string($file) ? basename($file) : $file->getClientOriginalName();
 
             $results[] = $compressor->compress(
-                source_path: $sourcePath,
+                source_path: $source_path,
                 output_folder: $this->output_folder,
                 format: $this->format,
                 quality: (int) $this->quality,
-                original_name: $originalName,
+                original_name: $original_name,
             );
         }
 
-        $totalOriginalSize = array_sum(array_column($results, 'original_size'));
-        $totalNewSize = array_sum(array_column($results, 'new_size'));
-        $successCount = count(array_filter($results, fn (array $r): bool => $r['status'] === 'success'));
-        $failedCount = count($results) - $successCount;
+        $total_original_size = array_sum(array_column($results, 'original_size'));
+        $total_new_size = array_sum(array_column($results, 'new_size'));
+        $success_count = count(array_filter($results, fn (array $r): bool => $r['status'] === 'success'));
+        $failed_count = count($results) - $success_count;
 
         $token = 'latest';
 
-        Cache::put("compress-result:{$token}", [
+        Cache::put("compress-result-$token}", [
             'results' => $results,
-            'totalOriginalSize' => $totalOriginalSize,
-            'totalNewSize' => $totalNewSize,
-            'successCount' => $successCount,
-            'failedCount' => $failedCount,
+            'total_original_size' => $total_original_size,
+            'total_new_size' => $total_new_size,
+            'success_count' => $success_count,
+            'failed_count' => $failed_count,
         ], now()->addMinutes(30));
 
         $this->result_token = $token;
@@ -170,12 +173,7 @@ new class extends Component
         }
 
         try {
-            try {
-                Window::close('compress-result');
-            } catch (\Throwable) {
-                // The result window may not be open yet.
-            }
-
+            Window::close('compress-result');
             Window::open('compress-result')
                 ->route('compress.result', ['token' => $this->result_token])
                 ->title('Compression Result')
@@ -191,7 +189,8 @@ new class extends Component
                 ->resizable(false);
             $this->resetErrorBag('window');
         } catch (\Throwable $e) {
-            $this->addError('window', 'Gagal membuka window hasil: '. $e->getMessage());
+            $this->addError('window', __('Failed to open result window: :message', ['message' => $e->getMessage()]));
+            Log::error('Failed to open result window: ' . $e->getMessage());
         }
     }
 };
@@ -334,21 +333,31 @@ new class extends Component
             <span wire:loading wire:target="compress">{{ __('Processing...') }}</span>
         </button>
 
+        {{-- Result --}}
         @if ($result_token)
-            <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-emerald-500/10 px-4 py-3 text-sm text-emerald-300">
+            <div class="flex items-center justify-between gap-5 rounded-lg px-4 py-3 text-sm bg-green-500/20 text-green-700 dark:bg-green-500/10 dark:text-green-300">
                 <span>{{ __('Compression complete. The result opened in a new window.') }}</span>
                 <button
                     type="button"
                     wire:click="openResultWindow"
                     wire:loading.attr="disabled"
                     wire:target="openResultWindow"
-                    class="cursor-pointer rounded-lg bg-primary/10 px-3 py-1.5 text-xs transition hover:bg-primary/15 disabled:opacity-50">
-                    {{ __('Open again') }}
+                    class="cursor-pointer rounded-lg shrink-0 bg-primary/10 px-3 py-1.5 text-xs transition hover:bg-primary/15 disabled:opacity-50">
+                    {{ __('Open') }}
                 </button>
             </div>
         @endif
+
+        {{-- Error --}}
         @error('window')
-            <p class="block text-sm font-medium text-red-500 dark:font-normal dark:text-red-300">{{ $message }}</p>
+            <div class="rounded-lg px-4 py-3 text-sm bg-red-500/20 text-red-700 dark:bg-red-500/10 dark:text-red-300">
+                <p class="block font-medium">{{ $message }}</p>
+            </div>
+        @enderror
+        @error('dialog')
+            <div class="rounded-lg px-4 py-3 text-sm bg-red-500/20 text-red-700 dark:bg-red-500/10 dark:text-red-300">
+                <p class="block font-medium">{{ $message }}</p>
+            </div>
         @enderror
     </div>
 </div>

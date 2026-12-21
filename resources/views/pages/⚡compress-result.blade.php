@@ -9,13 +9,13 @@ new class extends Component
 
     public array $results = [];
 
-    public int $totalOriginalSize = 0;
+    public int $total_original_size = 0;
 
-    public int $totalNewSize = 0;
+    public int $total_new_size = 0;
 
-    public int $successCount = 0;
+    public int $success_count = 0;
 
-    public int $failedCount = 0;
+    public int $failed_count = 0;
 
     public bool $expired = false;
 
@@ -23,19 +23,19 @@ new class extends Component
     {
         $this->token = $token;
 
-        $payload = Cache::get("compress-result:{$token}");
+        $payload = Cache::get("compress-result-{$token}");
 
-        if (! is_array($payload)) {
+        if (!is_array($payload)) {
             $this->expired = true;
 
             return;
         }
 
         $this->results = is_array($payload['results'] ?? null) ? $payload['results'] : [];
-        $this->totalOriginalSize = (int) ($payload['totalOriginalSize'] ?? 0);
-        $this->totalNewSize = (int) ($payload['totalNewSize'] ?? 0);
-        $this->successCount = (int) ($payload['successCount'] ?? 0);
-        $this->failedCount = (int) ($payload['failedCount'] ?? 0);
+        $this->total_original_size = (int) ($payload['total_original_size'] ?? 0);
+        $this->total_new_size = (int) ($payload['total_new_size'] ?? 0);
+        $this->success_count = (int) ($payload['success_count'] ?? 0);
+        $this->failed_count = (int) ($payload['failed_count'] ?? 0);
     }
 
     public function formatBytes(int $bytes): string
@@ -75,15 +75,15 @@ new class extends Component
                     <h2 class="font-bold">{{ __('Result') }}</h2>
                     <div class="flex gap-2 text-xs">
                         <span class="rounded-full bg-emerald-500/15 px-3 py-1 text-emerald-300">
-                            {{ $successCount }} {{ __('success') }}
+                            {{ $success_count }} {{ __('success') }}
                         </span>
-                        @if ($failedCount)
+                        @if ($failed_count)
                             <span class="rounded-full bg-red-500/15 px-3 py-1 text-red-300">
-                                {{ $failedCount }} {{ __('failed') }}
+                                {{ $failed_count }} {{ __('failed') }}
                             </span>
                         @endif
                         <span class="rounded-full bg-primary/10 px-3 py-1 text-primary/70">
-                            {{ $this->formatBytes($totalOriginalSize) }} → {{ $this->formatBytes($totalNewSize) }}
+                            {{ $this->formatBytes($total_original_size) }} → {{ $this->formatBytes($total_new_size) }}
                         </span>
                     </div>
                 </div>
