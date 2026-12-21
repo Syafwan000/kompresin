@@ -74,12 +74,12 @@ new class extends Component
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <h2 class="font-bold">{{ __('Result') }}</h2>
                     <div class="flex gap-2 text-xs">
-                        <span class="rounded-full bg-emerald-500/15 px-3 py-1 text-emerald-300">
-                            {{ $success_count }} {{ __('success') }}
+                        <span class="rounded-full px-3 py-1 bg-green-500/20 text-green-700 dark:bg-green-500/10 dark:text-green-300">
+                            {{ $success_count }} {{ __('Success') }}
                         </span>
                         @if ($failed_count)
-                            <span class="rounded-full bg-red-500/15 px-3 py-1 text-red-300">
-                                {{ $failed_count }} {{ __('failed') }}
+                            <span class="rounded-full px-3 py-1 bg-red-500/20 text-red-700 dark:bg-red-500/10 dark:text-red-300">
+                                {{ $failed_count }} {{ __('Failed') }}
                             </span>
                         @endif
                         <span class="rounded-full bg-primary/10 px-3 py-1 text-primary/70">
@@ -111,9 +111,9 @@ new class extends Component
                                     </td>
                                     <td class="py-3 pr-3">
                                         <span @class([
-                                            'rounded-full px-2 py-1 text-xs font-semibold',
-                                            'bg-emerald-500/15 text-emerald-300' => $result['status'] === 'success',
-                                            'bg-red-500/15 text-red-300' => $result['status'] !== 'success',
+                                            'rounded-full px-2 py-1 text-xs font-medium',
+                                            'bg-green-500/20 text-green-700 dark:bg-green-500/10 dark:text-green-300' => $result['status'] === 'success',
+                                            'bg-red-500/20 text-red-700 dark:bg-red-500/10 dark:text-red-300' => $result['status'] !== 'success',
                                         ])>
                                             {{ $result['status'] === 'success' ? __('Success') : __('Failed') }}
                                         </span>

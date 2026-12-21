@@ -1,6 +1,7 @@
 <?php
 
 use Livewire\Component;
+use Illuminate\Support\Facades\Log;
 use Native\Desktop\Facades\Window;
 
 new class extends Component
@@ -12,7 +13,17 @@ new class extends Component
 
     public function close(): void
     {
-        Window::close(Window::current()->getId());
+        $window_id = Window::current()->getId();
+
+        if ($window_id === 'main') {
+            try {
+                Window::close('compress-result');
+            } catch (\Throwable) {
+                Log::error('Failed to close compress-result window when closing main window.');
+            }
+        }
+
+        Window::close($window_id);
     }
 };
 ?>

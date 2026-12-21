@@ -1,6 +1,7 @@
 <?php
 
 use Livewire\Component;
+use Illuminate\Support\Facades\Log;
 use Native\Desktop\Facades\Settings;
 use Native\Desktop\Facades\Window;
 
@@ -47,8 +48,8 @@ new class extends Component
         try {
             Window::get('compress-result')
                 ->url(route('compress.result', ['token' => 'latest']));
-        } catch (\Throwable) {
-            // The result window is not open.
+        } catch (\Throwable $e) {
+            Log::error('Failed to open compress-result window: ' . $e->getMessage());
         }
     }
 };

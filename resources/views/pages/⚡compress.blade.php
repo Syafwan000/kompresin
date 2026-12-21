@@ -57,7 +57,7 @@ new class extends Component
                 ->open();
         } catch (\Throwable $e) {
             $this->addError('dialog', __('Failed to open file dialog: :message', ['message' => $e->getMessage()]));
-            Log::error('Failed to open file dialog: ' . $e->getMessage());
+            Log::error('Failed to open file dialog when picking files: ' . $e->getMessage());
 
             return;
         }
@@ -93,7 +93,7 @@ new class extends Component
                 ->open();
         } catch (\Throwable $e) {
             $this->addError('dialog', __('Failed to open file dialog: :message', ['message' => $e->getMessage()]));
-            Log::error('Failed to open file dialog: ' . $e->getMessage());
+            Log::error('Failed to open file dialog when picking output folder: ' . $e->getMessage());
 
             return;
         }
@@ -150,7 +150,7 @@ new class extends Component
 
         $token = 'latest';
 
-        Cache::put("compress-result-$token}", [
+        Cache::put("compress-result-{$token}", [
             'results' => $results,
             'total_original_size' => $total_original_size,
             'total_new_size' => $total_new_size,
@@ -173,7 +173,12 @@ new class extends Component
         }
 
         try {
-            Window::close('compress-result');
+            try {
+                Window::close('compress-result');
+            } catch (\Throwable $e) {
+                Log::error('Failed to close compress-result window: ' . $e->getMessage());
+            }
+
             Window::open('compress-result')
                 ->route('compress.result', ['token' => $this->result_token])
                 ->title('Compression Result')
