@@ -156,6 +156,8 @@ new class extends Component
             'total_new_size' => $total_new_size,
             'success_count' => $success_count,
             'failed_count' => $failed_count,
+            'output_folder' => $this->output_folder,
+            'quality' => (int) $this->quality,
         ], now()->addMinutes(30));
 
         $this->result_token = $token;
@@ -180,7 +182,7 @@ new class extends Component
             }
 
             Window::open('compress-result')
-                ->route('compress.result', ['token' => $this->result_token])
+                ->url(url("/compress/result/{$this->result_token}"))
                 ->title('Compression Result')
                 ->width(880)
                 ->height(600)
@@ -209,6 +211,12 @@ new class extends Component
             {{ __('Max :count files', ['count' => $max_files]) }}
         </livewire:slot>
     </livewire:page-header>
+
+    @unless (config('nativephp-internal.running'))
+        <div class="rounded-lg border px-4 py-3 text-sm bg-red-500/20 text-red-700 dark:bg-red-500/10 dark:text-red-300">
+            {{ __('Kamu membuka aplikasi lewat browser. Beberapa fungsi, seperti tombol jendela, dialog pilih file atau folder, dan penyimpanan pengaturan, hanya berjalan di aplikasi desktop (php artisan native:run).') }}
+        </div>
+    @endunless
 
     {{-- Content --}}
     <div class="flex flex-col gap-6 overflow-y-auto h-[calc(100dvh-175px)]">

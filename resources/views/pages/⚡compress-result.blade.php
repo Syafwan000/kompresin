@@ -2,6 +2,8 @@
 
 use Illuminate\Support\Facades\Cache;
 use Livewire\Component;
+use Native\Desktop\Facades\Settings;
+use Native\Desktop\Facades\Shell;
 
 new class extends Component
 {
@@ -16,6 +18,10 @@ new class extends Component
     public int $success_count = 0;
 
     public int $failed_count = 0;
+
+    public string $output_folder = '';
+
+    public int $quality = 80;
 
     public bool $expired = false;
 
@@ -36,12 +42,37 @@ new class extends Component
         $this->total_new_size = (int) ($payload['total_new_size'] ?? 0);
         $this->success_count = (int) ($payload['success_count'] ?? 0);
         $this->failed_count = (int) ($payload['failed_count'] ?? 0);
+        $this->output_folder = is_string($payload['output_folder'] ?? null) ? $payload['output_folder'] : '';
+        $this->quality = (int) ($payload['quality'] ?? Settings::get('quality', 80));
+    }
+
+    public function showOutputFolder(): void
+    {
+        $path = $this->output_folder !== '' ? $this->output_folder : null;
+
+        if ($path === null) {
+            foreach ($this->results as $result) {
+                $output = $result['output'] ?? null;
+
+                if (($result['status'] ?? null) === 'success' && is_string($output) && $output !== '') {
+                    $path = dirname($output);
+
+                    break;
+                }
+            }
+        }
+
+        if ($path === null || ! is_dir($path)) {
+            return;
+        }
+
+        Shell::openFile($path);
     }
 
     public function formatBytes(int $bytes): string
     {
         if ($bytes < 1024) {
-            return $bytes.' B';
+            return $bytes . ' B';
         }
 
         $units = ['KB', 'MB', 'GB'];
@@ -53,7 +84,7 @@ new class extends Component
             $unit++;
         }
 
-        return round($value, 1).' '.$units[$unit];
+        return round($value, 1) . ' ' . $units[$unit];
     }
 };
 ?>
@@ -64,13 +95,14 @@ new class extends Component
         {{ __('Summary of your compressed images.') }}
     </livewire:page-header>
 
-    <div class="min-h-0 flex-1 overflow-y-auto pb-6">
+    <div class="min-h-0 flex-1 overflow-y-auto">
         @if ($expired)
             <div class="rounded-xl bg-secondary p-6 text-sm text-primary/60">
                 {{ __('Result data has expired. Please compress your images again.') }}
             </div>
         @else
             <section class="rounded-xl bg-secondary p-4">
+                {{-- Table Title --}}
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <h2 class="font-bold">{{ __('Result') }}</h2>
                     <div class="flex gap-2 text-xs">
@@ -85,10 +117,14 @@ new class extends Component
                         <span class="rounded-full bg-primary/10 px-3 py-1 text-primary/70">
                             {{ $this->formatBytes($total_original_size) }} → {{ $this->formatBytes($total_new_size) }}
                         </span>
+                        <span class="rounded-full bg-primary/10 px-3 py-1 text-primary/70">
+                            {{ $this->quality }}% {{ __('Quality') }}
+                        </span>
                     </div>
                 </div>
 
-                <div class="mt-4 overflow-x-auto">
+                {{-- Table --}}
+                <div class="mt-4 overflow-auto h-[328px]">
                     <table class="w-full min-w-[640px] text-left text-sm">
                         <thead class="text-primary/50">
                             <tr class="border-b border-primary/10">
@@ -102,10 +138,7 @@ new class extends Component
                         </thead>
                         <tbody>
                             @foreach ($results as $index => $result)
-                                <tr
-                                    wire:key="result-{{ $index }}"
-                                    class="border-b border-primary/5 last:border-0"
-                                >
+                                <tr wire:key="result-{{ $index }}" class="border-b border-primary/5 last:border-0">
                                     <td class="max-w-[180px] truncate py-3 pr-3" title="{{ $result['source'] }}">
                                         {{ basename($result['source']) }}
                                     </td>
@@ -138,6 +171,13 @@ new class extends Component
                             @endforeach
                         </tbody>
                     </table>
+                </div>
+
+                {{-- Action --}}
+                <div class="mt-4 flex flex-wrap items-center justify-end gap-2">
+                    <button type="button" wire:click="showOutputFolder" class="shrink-0 rounded-lg bg-primary/10 px-3 py-1.5 text-sm transition-all duration-150 ease-in-out outline-none cursor-pointer hover:bg-primary/15 disabled:opacity-50">
+                        {{ __('Show a folder') }}
+                    </button>
                 </div>
             </section>
         @endif
