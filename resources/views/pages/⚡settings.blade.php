@@ -35,7 +35,7 @@ new class extends Component
 
     public function setLanguage(string $language): void
     {
-        $this->language = in_array($language, ['en', 'id']) ? $language : 'id';
+        $this->language = in_array($language, ['en', 'id']) ? $language : 'en';
         Settings::set('language', $this->language);
         app()->setLocale($this->language);
 

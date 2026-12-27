@@ -50,8 +50,7 @@
             "npm run build"
         ],
         "post-install-cmd": [
-            "@php artisan native:install --force --no-interaction --quiet",
-            "node vendor/nativephp/desktop/resources/electron/node_modules/electron/install.js"
+            "@php artisan native:install --force --no-interaction --quiet"
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
