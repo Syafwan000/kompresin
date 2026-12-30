@@ -13,6 +13,7 @@
     "Compress Image": "Kompres Gambar",
     "Dark": "Gelap",
     "Drop to add an image": "Lepas untuk menambahkan gambar",
+    "Each file must not exceed :size MB.": "Ukuran setiap file maksimal :size MB.",
     "Enhance Image": "Pertajam Gambar",
     "English": "Inggris",
     "Everything runs directly on your computer with no internet needed, and your original files are never overwritten.": "Semua proses berjalan langsung di komputer kamu tanpa perlu internet, dan file asli tidak akan tertimpa.",
@@ -47,6 +48,7 @@
     "Success": "Berhasil",
     "Summary of your compressed images.": "Ringkasan gambar yang sudah dikompresi.",
     "System": "Sistem",
+    "The selected file is invalid.": "File yang dipilih tidak valid.",
     "Theme": "Tema",
     "This feature is currently under development and will be available.": "Fitur ini sedang dalam pengembangan dan akan segera tersedia.",
     "Under Development": "Dalam Pengembangan"

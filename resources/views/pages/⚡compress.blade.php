@@ -1,6 +1,7 @@
 <?php
 
 use App\Services\ImageCompressor;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -38,6 +39,23 @@ new class extends Component
     {
         return [
             'selected_files' => ['required', 'array', 'min:1', 'max:' . self::MAX_FILES],
+            'selected_files.*' => [
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ($value instanceof UploadedFile) {
+                        $sizeInBytes = $value->getSize();
+                    } elseif (is_string($value)) {
+                        $sizeInBytes = is_file($value) ? filesize($value) : null;
+                    } else {
+                        $fail(__('The selected file is invalid.'));
+
+                        return;
+                    }
+
+                    if ($sizeInBytes !== false && $sizeInBytes !== null && $sizeInBytes > ImageCompressor::MAX_FILE_BYTES) {
+                        $fail(__('Each file must not exceed :size MB.', ['size' => ImageCompressor::MAX_FILE_BYTES / 1024 / 1024]));
+                    }
+                },
+            ],
             'format' => ['required', 'in:jpg,webp,png'],
             'quality' => ['nullable', 'integer', 'min:10', 'max:100'],
             'output_folder' => ['required', 'string'],
@@ -124,7 +142,7 @@ new class extends Component
         $this->validate();
 
         if (function_exists('set_time_limit')) {
-            set_time_limit(300);
+            set_time_limit(1800);
         }
 
         $compressor = app(ImageCompressor::class);

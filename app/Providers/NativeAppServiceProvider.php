@@ -33,6 +33,10 @@ class NativeAppServiceProvider implements ProvidesPhpIni
     public function phpIni(): array
     {
         return [
+            'memory_limit' => '1024M',
+            'upload_max_filesize' => '64M',
+            'post_max_size' => '2560M',
+            'max_file_uploads' => '50',
         ];
     }
 }
