@@ -5,7 +5,7 @@ use Native\Desktop\Builder\Builder;
 use Native\Desktop\Drivers\Electron\Updater\GitHubProvider;
 
 it('uses alpha release version and application identity defaults', function () {
-    expect(config('nativephp.version'))->toBe('1.0.0-alpha.1')
+    expect(config('nativephp.version'))->toBe('1.0.0-alpha.2')
         ->and(config('nativephp.app_id'))->toBe('com.kompresin.app')
         ->and(config('nativephp.author'))->toBe('Syafwan000 & PT. Desain Tiga Selaras')
         ->and(config('nativephp.copyright'))->toBe('Copyright © '.date('Y').' Syafwan000 & PT. Desain Tiga Selaras')
