@@ -50,7 +50,7 @@
             "npm run build"
         ],
         "post-install-cmd": [
-            "@php artisan native:install --force --no-interaction --quiet"
+            "@php scripts/composer-post-install.php"
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
@@ -82,6 +82,7 @@
         ],
         "native:dev": [
             "Composer\\Config::disableProcessTimeout",
+            "node scripts/ensure-electron.cjs",
             "npx concurrently -k -c \"#93c5fd,#c4b5fd\" \"php artisan native:run --no-interaction --no-dependencies\" \"npm run dev\" --names=app,vite"
         ]
     },

@@ -188,6 +188,7 @@ return [
      */
     'prebuild' => [
         // 'npm run build',
+        escapeshellarg(PHP_BINARY).' '.escapeshellarg(base_path('scripts/prepare-native-build.php')),
     ],
 
     'postbuild' => [
