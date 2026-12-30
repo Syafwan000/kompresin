@@ -37,7 +37,7 @@ new class extends Component
             :name="__('App Version')"
             icon="icon-[ic--outline-system-update-alt]">
             <p>
-                1.0.0
+                {{ config('nativephp.version') }}
             </p>
         </livewire:group-about>
     </div>

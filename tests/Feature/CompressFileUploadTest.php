@@ -2,6 +2,7 @@
 
 use App\Services\ImageCompressor;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -30,6 +31,14 @@ it('allows Livewire uploads up to 50 MiB and rejects larger files', function () 
     ])->assertStatus(422)->assertJsonValidationErrors(['files.0']);
 });
 
+it('defaults output folder to kompresin-result inside the current user Downloads folder', function () {
+    $folder = Livewire::test('pages::compress')->instance()->output_folder;
+
+    expect(basename($folder))->toBe('kompresin-result')
+        ->and(basename(dirname($folder)))->toBe('Downloads')
+        ->and(str_starts_with($folder, storage_path()))->toBeFalse();
+});
+
 it('accepts native dialog file paths and runs compression', function () {
     $path = tempnam(sys_get_temp_dir(), 'kompresin-img-');
 
@@ -48,12 +57,55 @@ it('accepts native dialog file paths and runs compression', function () {
         Livewire::test('pages::compress')
             ->set('selected_files', [$path])
             ->set('output_folder', sys_get_temp_dir())
+            ->set('format', 'png')
             ->call('compress')
             ->assertHasNoErrors(['selected_files', 'selected_files.*'])
             ->assertSet('result_token', 'latest');
+
+        expect(Cache::get('compress-result-latest')['format'])->toBe('png');
     } finally {
         @unlink($path);
     }
+});
+
+it('shows Lossless for PNG results and quality percentage for WebP results', function () {
+    $basePayload = [
+        'results' => [
+            [
+                'status' => 'success',
+                'message' => 'Compressed successfully.',
+                'source' => 'input.png',
+                'output' => 'output.png',
+                'original_size' => 100,
+                'new_size' => 80,
+                'saved_percent' => 20.0,
+            ],
+        ],
+        'total_original_size' => 100,
+        'total_new_size' => 80,
+        'success_count' => 1,
+        'failed_count' => 0,
+        'output_folder' => sys_get_temp_dir(),
+        'quality' => 80,
+    ];
+
+    Cache::put('compress-result-png-batch', $basePayload + ['format' => 'png'], now()->addMinutes(10));
+    Cache::put('compress-result-webp-batch', $basePayload + ['format' => 'webp'], now()->addMinutes(10));
+
+    Livewire::test('pages::compress-result', ['token' => 'png-batch'])
+        ->assertSet('format', 'png')
+        ->assertSee('Lossless')
+        ->assertDontSee('Quality');
+
+    Livewire::test('pages::compress-result', ['token' => 'webp-batch'])
+        ->assertSet('format', 'webp')
+        ->assertSee('80%')
+        ->assertDontSee('Lossless');
+});
+
+it('explains on the settings page that PNG ignores quality', function () {
+    Livewire::test('pages::settings')
+        ->assertSee('Applies to JPG and WebP output. PNG uses lossless compression, so this setting is ignored.');
 });
 
 it('rejects native dialog files larger than 50 MiB', function () {

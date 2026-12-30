@@ -31,8 +31,54 @@ new class extends Component
 
     public function mount(): void
     {
-        $this->output_folder = storage_path('/Users/username/Downloads');
+        $this->output_folder = $this->defaultOutputFolder();
         $this->quality = Settings::get('quality', 80);
+    }
+
+    private function defaultOutputFolder(): string
+    {
+        $downloads = $this->userDownloadsDirectory();
+
+        return rtrim($downloads, '/\\').DIRECTORY_SEPARATOR.'kompresin-result';
+    }
+
+    private function userDownloadsDirectory(): string
+    {
+        if (PHP_OS_FAMILY === 'Windows' && function_exists('exec')) {
+            try {
+                $output = [];
+                $guid = '{374DE290-123F-4565-9164-39C4925E467B}';
+                exec('reg query "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\User Shell Folders" /v '.$guid.' 2>NUL', $output);
+
+                foreach ($output as $line) {
+                    if (preg_match('/REG_(?:EXPAND_)?SZ\s+(.+)$/i', $line, $matches) === 1) {
+                        $raw = trim($matches[1]);
+                        $expanded = preg_replace_callback(
+                            '/%([^%]+)%/',
+                            fn (array $m): string => getenv($m[1]) !== false ? (string) getenv($m[1]) : $m[0],
+                            $raw,
+                        );
+
+                        if (is_string($expanded) && $expanded !== '' && ! str_contains($expanded, '%')) {
+                            return rtrim($expanded, '/\\');
+                        }
+                    }
+                }
+            } catch (\Throwable) {
+                // Fall back to standard profile paths below.
+            }
+        }
+
+        $base = getenv('USERPROFILE') ?: getenv('HOME') ?: sys_get_temp_dir();
+
+        return rtrim((string) $base, '/\\').DIRECTORY_SEPARATOR.'Downloads';
+    }
+
+    private function dialogDefaultPath(): string
+    {
+        return is_dir($this->output_folder)
+            ? $this->output_folder
+            : dirname($this->output_folder);
     }
 
     protected function rules(): array
@@ -68,7 +114,7 @@ new class extends Component
             $picked = Dialog::new()
                 ->title(__('Choose images'))
                 ->button(__('Choose'))
-                ->defaultPath($this->output_folder)
+                ->defaultPath($this->dialogDefaultPath())
                 ->files()
                 ->multiple()
                 ->filter(__('Images'), ['jpg', 'jpeg', 'png', 'webp'])
@@ -106,7 +152,7 @@ new class extends Component
             $folder = Dialog::new()
                 ->title('Pilih folder tujuan')
                 ->button('Pilih Folder')
-                ->defaultPath($this->output_folder)
+                ->defaultPath($this->dialogDefaultPath())
                 ->folders()
                 ->open();
         } catch (\Throwable $e) {
@@ -175,6 +221,7 @@ new class extends Component
             'success_count' => $success_count,
             'failed_count' => $failed_count,
             'output_folder' => $this->output_folder,
+            'format' => $this->format,
             'quality' => (int) $this->quality,
         ], now()->addMinutes(30));
 
@@ -232,7 +279,7 @@ new class extends Component
 
     @unless (config('nativephp-internal.running'))
         <div class="rounded-lg border px-4 py-3 text-sm bg-red-500/20 text-red-700 dark:bg-red-500/10 dark:text-red-300">
-            {{ __('Kamu membuka aplikasi lewat browser. Beberapa fungsi, seperti tombol jendela, dialog pilih file atau folder, dan penyimpanan pengaturan, hanya berjalan di aplikasi desktop (php artisan native:run).') }}
+            {{ __('Accessing the application through a browser has certain limitations. Some features, such as window control buttons, file or folder selection dialogs, and settings storage, are only available in the desktop application when launched using the composer native:dev command.') }}
         </div>
     @endunless
 

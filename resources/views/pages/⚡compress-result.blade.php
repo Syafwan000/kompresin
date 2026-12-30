@@ -23,6 +23,8 @@ new class extends Component
 
     public int $quality = 80;
 
+    public string $format = 'webp';
+
     public bool $expired = false;
 
     public function mount(string $token): void
@@ -44,6 +46,29 @@ new class extends Component
         $this->failed_count = (int) ($payload['failed_count'] ?? 0);
         $this->output_folder = is_string($payload['output_folder'] ?? null) ? $payload['output_folder'] : '';
         $this->quality = (int) ($payload['quality'] ?? Settings::get('quality', 80));
+        $this->format = $this->resolveFormat($payload);
+    }
+
+    private function resolveFormat(array $payload): string
+    {
+        $format = is_string($payload['format'] ?? null) ? strtolower($payload['format']) : '';
+
+        if ($format === '') {
+            foreach ($this->results as $result) {
+                $output = is_array($result) ? ($result['output'] ?? null) : null;
+
+                if (is_string($output) && $output !== '') {
+                    $format = strtolower(pathinfo($output, PATHINFO_EXTENSION));
+                    break;
+                }
+            }
+        }
+
+        if ($format === 'jpeg') {
+            return 'jpg';
+        }
+
+        return in_array($format, ['jpg', 'webp', 'png'], true) ? $format : 'webp';
     }
 
     public function showOutputFolder(): void
@@ -118,7 +143,11 @@ new class extends Component
                             {{ $this->formatBytes($total_original_size) }} → {{ $this->formatBytes($total_new_size) }}
                         </span>
                         <span class="rounded-full bg-primary/10 px-3 py-1 text-primary/70">
-                            {{ $this->quality }}% {{ __('Quality') }}
+                            @if ($format === 'png')
+                                {{ __('Lossless') }}
+                            @else
+                                {{ $this->quality }}% {{ __('Quality') }}
+                            @endif
                         </span>
                     </div>
                 </div>

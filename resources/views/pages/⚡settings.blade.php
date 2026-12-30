@@ -117,6 +117,9 @@ new class extends Component
                     x-on:change="$wire.setQuality(Number(quality))"
                     id="quality-compress"
                     class="w-full accent-brand outline-none">
+                <p class="text-xs text-primary/50 dark:font-normal">
+                    {{ __('Applies to JPG and WebP output. PNG uses lossless compression, so this setting is ignored.') }}
+                </p>
             </div>
         </livewire:group-settings>
     </div>
