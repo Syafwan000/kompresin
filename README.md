@@ -1,96 +1,119 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+<div align="center">
+
+  <img src="public/images/logo.svg" width="100" alt="Logo Kompresin">
+
+  # Kompresin
+
+  **Aplikasi Desktop Kompresi Gambar Lokal**
+
+  Kompres gambar dengan cepat, praktis, dan aman — langsung di komputer, dengan privasi tetap terjaga.
+
+  <p>
+    <a href="https://github.com/Syafwan000/kompresin/releases/latest">
+      <img src="https://img.shields.io/github/v/release/Syafwan000/kompresin?include_prereleases&display_name=tag&label=versi&color=0f766e" alt="Versi terbaru">
+    </a>
+    <img src="https://img.shields.io/badge/platform-Windows%20x64-0078D6?logo=windows&logoColor=white" alt="Platform Windows">
+  </p>
+
+  <p>
+    <a href="https://github.com/Syafwan000/kompresin/releases/latest">
+      <img src="https://img.shields.io/badge/Download%20untuk-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Download untuk Windows">
+    </a>
+  </p>
+
+</div>
+
+---
+
+## Tentang Kompresin
+
+**Kompresin** adalah aplikasi desktop untuk membantu pekerjaan pengolahan gambar sehari-hari, terutama memperkecil ukuran file gambar. Banyak gambar dapat dipilih sekaligus untuk diproses dalam satu kali jalan. Seluruh proses berjalan **secara lokal di komputer pengguna** — privasi gambar tetap terjaga karena tidak diunggah ke mana pun, dan **file asli tidak pernah ditimpa**.
+
+Aplikasi ini dibangun dengan **NativePHP + Laravel** sehingga tampil dan berjalan seperti aplikasi desktop Windows biasa, tanpa perlu pengguna menginstal PHP, Composer, atau Node.js secara terpisah.
+
+## Fitur Utama
+
+- **Kompresi banyak gambar sekaligus** — proses hingga **50 gambar** dalam satu kali jalan.
+- **Mendukung format populer** — input/output **JPG, PNG, dan WebP**.
+- **Kontrol kualitas** — atur kualitas output untuk **JPG/WebP** (PNG tetap *lossless*).
+- **Batas file jelas** — maksimal **50 MB per file** (hingga resolusi 50 megapiksel).
+- **Folder output bisa dipilih** — hasil kompresi dapat disimpan ke folder mana saja sesuai kebutuhan.
+- **File asli aman** — hasil kompresi disimpan sebagai file baru, file sumber tidak ditimpa.
+- **100% lokal & privat** — tidak butuh koneksi internet untuk proses kompresi.
+- **Auto-update** — aplikasi dapat memeriksa dan memasang pembaruan dari GitHub Releases.
+
+## Screenshot
 
 <p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+  <img src="docs/images/screenshot-compress.png" width="800" alt="Tampilan Kompresin - Kompres Gambar">
+</p>
+<p align="center">
+  <img src="docs/images/screenshot-result.png" width="800" alt="Tampilan Kompresin - Hasil Kompresi">
+</p>
+<p align="center">
+  <img src="docs/images/screenshot-settings.png" width="800" alt="Tampilan Kompresin - Pengaturan">
 </p>
 
-## Local development (NativePHP desktop)
+## Download
 
-Requirements:
+<p>
+  <a href="https://github.com/Syafwan000/kompresin/releases/latest">
+    <img src="https://img.shields.io/badge/Download%20Installer-Windows%20x64-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Download Installer Windows x64">
+  </a>
+</p>
 
-- PHP 8.3 or newer
-- Composer
-- Node.js 22.12 or newer (matches the Electron package requirement)
-- npm
+| Platform | Arsitektur | Format | Tautan |
+| --- | --- | --- | --- |
+| <img src="https://img.shields.io/badge/-Windows-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows"> Windows | x64 | `.exe` (NSIS installer) | [Download versi terbaru](https://github.com/Syafwan000/kompresin/releases/latest) |
 
-From a fresh clone, run:
+> **Catatan:** installer saat ini belum ditandatangani digital (*unsigned*). Jika Windows SmartScreen muncul, klik **More info** → **Run anyway**. Rilis *pre-release* (alpha/beta) juga tersedia di [halaman Releases](https://github.com/Syafwan000/kompresin/releases).
 
-```bash
-composer setup
-composer native:dev
-```
+## Cara Instalasi
 
-`composer setup` now:
+1. Buka halaman [**Releases**](https://github.com/Syafwan000/kompresin/releases/latest).
+2. Unduh file installer Windows (`Kompresin-<versi>-setup.exe`).
+3. Jalankan installer dan ikuti proses pemasangan.
+4. Buka **Kompresin** dari Start Menu atau shortcut Desktop.
 
-- creates `.env` and generates the app key,
-- creates `database/database.sqlite` if it does not exist yet,
-- runs the migrations,
-- installs the root npm dependencies and builds the frontend assets,
-- runs `php artisan native:install --force --no-interaction` through `post-install-cmd`,
-- explicitly runs the Electron binary installer so `electron.exe` is present even when npm scripts are disabled.
+## Cara Penggunaan
 
-`composer native:dev` starts the NativePHP app with `native:run --no-dependencies` and Vite concurrently. Dependencies are expected to already be installed by `composer setup`.
+1. Buka aplikasi **Kompresin**.
+2. Pilih gambar (bisa banyak sekaligus, maks. 50 file, masing-masing maks. 50 MB).
+3. Pilih **format output** (JPG / PNG / WebP) dan atur **kualitas** (untuk JPG/WebP).
+4. Tentukan folder output penyimpanan hasil, lalu klik proses kompres.
+5. Buka folder hasil untuk melihat gambar yang sudah dikompresi.
 
-### Troubleshooting
+## Persyaratan Sistem
 
-If a fresh install still fails with `Error: Electron uninstall`, reinstall the Electron binary manually:
+| Kebutuhan | Keterangan |
+| --- | --- |
+| Sistem Operasi | Windows (x64) |
+| Koneksi Internet | Tidak wajib untuk kompresi (hanya untuk cek/pasang pembaruan otomatis) |
+| Dependensi tambahan | Tidak perlu. PHP, Composer, dan Node.js **tidak perlu** diinstal oleh pengguna. |
 
-```bash
-node vendor/nativephp/desktop/resources/electron/node_modules/electron/install.js
-php artisan native:run --no-interaction --no-dependencies
-```
+## Tech Stack
 
-Pressing `Ctrl+C` may make Composer print `Script ... returned with error code 1`. That is just `concurrently` being interrupted; it is not the `Electron uninstall` error. The `Electron uninstall` error only matters when it appears while starting the app.
+| Teknologi | Versi |
+| --- | --- |
+| [NativePHP Desktop](https://nativephp.com/) | 2.5 |
+| [Laravel](https://laravel.com/) | 13 |
+| [Livewire](https://livewire.laravel.com/) | 4 |
+| [Tailwind CSS](https://tailwindcss.com/) | 4 |
+| [Intervention Image](https://image.intervention.io/) | 4 (GD driver) |
+| PHP (dibundel dalam aplikasi) | 8.3 |
 
-## About Laravel
+## Informasi Proyek
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Informasi | Detail |
+| --- | --- |
+| Nama Proyek | Kompresin |
+| Jenis | Aplikasi Desktop |
+| Perusahaan | PT. Desain Tiga Selaras |
+| Konteks | Proyek Kerja Praktek |
+| Repository | [Syafwan000/kompresin](https://github.com/Syafwan000/kompresin) |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
-
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+<div align="center">
+  <sub><b>Kompresin</b> — dikembangkan sebagai bagian dari proyek Kerja Praktek di PT. Desain Tiga Selaras.</sub>
+</div>
